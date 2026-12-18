@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BanbanWorkbench" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sage</item>
+        <item name="android:windowBackground">@color/cream</item>
+    </style>
+
+    <style name="Theme.BanbanWorkbench.Config" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="colorPrimary">@color/sage</item>
+        <item name="android:windowBackground">@color/cream</item>
+    </style>
+</resources>

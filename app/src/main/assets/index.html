@@ -1,0 +1,3407 @@
+<!DOCTYPE html>
+<!-- 半半工作台 · 独立 PWA 版（本地优先 + 腾讯云开发同步） -->
+<html lang="zh-CN">
+<head>
+
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>半半 · 2026 冲刺工作台</title>
+<meta name="theme-color" content="#7d9b76">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --g:#7d9b76; --g-dark:#5f7d59; --g-soft:#e4ecd8; --g-softer:#f0f5e6;
+    --accent:#dfa32b; --danger:#d96c5f; --income:#5f9e6e;
+    --bg:#f6f5ec; --card:#ffffff; --side:#fcfbf4; --line:#e7e5d8;
+    --text:#3d4a3a; --sub:#8a968a; --r:18px;
+    --shadow:0 1px 3px rgba(95,125,89,.08), 0 6px 20px rgba(95,125,89,.07);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); font-size:15px; line-height:1.6;}
+  /* ===== 侧边栏（桌面） ===== */
+  .side{position:fixed; left:0; top:0; bottom:0; width:212px; background:var(--side);
+    border-right:1px solid var(--line); display:flex; flex-direction:column; padding:18px 14px; z-index:60;}
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 8px 16px;}
+  .brand b{font-size:17px; letter-spacing:1px;}
+  .nav{display:flex; flex-direction:column; gap:4px;}
+  .nav button{display:flex; align-items:center; gap:10px; border:none; background:none; cursor:pointer;
+    padding:11px 14px; border-radius:12px; font-size:14px; color:var(--sub); font-weight:600; min-height:44px; text-align:left;}
+  .nav button svg{width:17px; height:17px; flex:none;}
+  .nav button:hover{background:var(--g-softer); color:var(--g-dark);}
+  .nav button.on{background:var(--g-soft); color:var(--g-dark);}
+  .side-foot{margin-top:auto; font-size:11px; color:var(--sub); padding:8px;}
+  /* ===== 主区 ===== */
+  .main{margin-left:212px; padding:0 22px 90px; max-width:1060px;}
+  .topbar{display:none; align-items:center; gap:10px; padding:14px 4px 6px;}
+  .topbar b{font-size:17px;}
+  .sync-badge{display:inline-flex; align-items:center; background:rgba(255,255,255,.72);}
+  .sync-badge.off{background:#f9e3e0; color:var(--danger);}
+  /* 问候横幅 */
+  .banner{margin-top:18px; background:linear-gradient(120deg,#e3eed4 0%,#eef4e2 55%,#f6f2df 100%);
+    border:1px solid #dfe8cd; border-radius:22px; padding:22px 24px; position:relative; overflow:hidden;}
+  .banner .date-line{font-size:12px; color:#8fa07e; font-weight:600;}
+  .banner h1{font-size:24px; margin:6px 0 4px; letter-spacing:1px;}
+  .banner .from{font-size:12px; color:#a5b294;}
+  .banner .mini-stats{position:absolute; right:22px; top:20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
+  .mini-stat{background:rgba(255,255,255,.72); border-radius:12px; padding:8px 14px; text-align:center; min-width:86px;}
+  .mini-stat .n{font-size:17px; font-weight:800; color:var(--g-dark);}
+  .mini-stat .t{font-size:11px; color:var(--sub);}
+  .banner svg.deco{position:absolute; right:30px; bottom:-6px; opacity:.9;}
+  /* tabs 移动端 */
+  nav.mtabs{display:none; position:fixed; bottom:0; left:0; right:0; z-index:70; background:var(--side);
+    border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);}
+  .mtabs-inner{display:flex;}
+  .mtabs-inner button{flex:1; border:none; background:none; padding:8px 0 7px; font-size:11px; color:var(--sub);
+    cursor:pointer; min-height:52px; font-weight:600;}
+  .mtabs-inner button svg{width:18px; height:18px; display:block; margin:0 auto 2px;}
+  .mtabs-inner button.on{color:var(--g-dark);}
+  /* 面板 */
+  .panel{display:none; padding-top:16px;}
+  .panel.on{display:block;}
+  .card{background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:18px; margin-bottom:16px; border:1px solid #f0eee2;}
+  .card h2{font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--g-dark);}
+  .card h2 .ic{width:16px; height:16px; flex:none;}
+  .card h2 .sub{font-weight:400;}
+  .sub{color:var(--sub); font-size:12px;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .stat{background:var(--card); border:1px solid #f0eee2; border-radius:16px; box-shadow:var(--shadow); padding:12px 10px; text-align:center;}
+  .stat .num{font-size:20px; font-weight:800; color:var(--g-dark);}
+  .stat .lab{font-size:12px; color:var(--sub); margin-top:2px;}
+  /* 焦点 */
+  .focus-item{display:flex; align-items:flex-start; gap:10px; padding:10px 4px; border-bottom:1px dashed var(--line);}
+  .focus-item:last-child{border-bottom:none;}
+  .focus-item .tag{flex:none; font-size:11px; border-radius:7px; padding:3px 9px; margin-top:2px; font-weight:700;}
+  .tag-over{background:#f9e3e0; color:var(--danger);}
+  .tag-today{background:var(--g-soft); color:var(--g-dark);}
+  .tag-soon{background:#f6ecd4; color:#a3791f;}
+  .tag-ddl{background:#f9e3e0; color:var(--danger);}
+  .focus-item .txt{flex:1;}
+  .focus-item .txt .d{font-size:12px; color:var(--sub);}
+  .mini-btn{border:none; border-radius:11px; padding:9px 14px; font-size:13px; cursor:pointer; min-height:44px; min-width:44px; font-weight:600;}
+  .btn-main{background:var(--g); color:#fff;}
+  .btn-main:hover{background:var(--g-dark);}
+  .btn-ghost{background:var(--g-softer); color:var(--g-dark); border:1px solid #d8e4c4;}
+  .btn-danger{background:#f9e9e7; color:var(--danger); border:1px solid #f0d3cf;}
+  .btn-ok{background:#e2efdd; color:var(--income); border:1px solid #cfe2c5;}
+  .btn-ai{background:linear-gradient(120deg,#e8f0dc,#f2ecd9); color:#6b7c4d; border:1px dashed #b8c99a;}
+  /* 日历 */
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .cal-title{font-weight:700; font-size:15px;}
+  .cal-nav{display:flex; gap:6px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .cal-wd{text-align:center; font-size:12px; color:var(--sub); padding:4px 0;}
+  .cal-cell{position:relative; text-align:center; padding:4px 2px 3px; border:none; background:#faf9f1; border-radius:12px;
+    min-height:58px; font-size:13px; cursor:pointer; color:var(--text); line-height:1.1;}
+  .cal-cell.dim{color:#d8d6c8; background:transparent; cursor:default;}
+  .cal-cell.today{border:1.5px solid var(--g);}
+  .cal-cell.sel{background:var(--g); color:#fff;}
+  .cal-cell.inrange{background:#e4ecd8;}
+  .cal-cell .dot{position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+    width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .cal-cell .dot.over{background:var(--danger);}
+  .cal-cell .mood{position:absolute; bottom:2px; left:50%; transform:translateX(-50%); font-size:11px; line-height:1;}
+  .evt{display:block; font-size:10px; color:#5f7d59; background:#eef4e2; border-radius:5px; padding:1px 4px;
+    margin:2px 1px 0; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;}
+  .evt.over{background:#f9e3e0; color:#d96c5f;}
+  .evt.diary{background:#e8e4f7; color:#6b5fa8;}
+  .cal-cell.sel .evt{background:rgba(255,255,255,.28); color:#fff;}
+  .evt-more{font-size:10px; color:var(--sub); text-align:left; padding-left:4px;}
+  /* 设置弹窗 */
+  .modal-mask{position:fixed; inset:0; background:rgba(61,74,58,.35); z-index:100; display:none; align-items:center; justify-content:center; padding:16px;}
+  .modal-mask.open{display:flex;}
+  .modal{background:var(--side); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.25); width:min(460px,100%);
+    max-height:86vh; overflow-y:auto; padding:20px;}
+  .modal h3{color:var(--g-dark); font-size:16px; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .modal h3 .x{margin-left:auto;}
+  .modal .grp{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
+  .modal .grp .gt{font-size:13px; font-weight:700; color:var(--g-dark); margin-bottom:8px;}
+  .modal .hint{font-size:11px; color:var(--sub); line-height:1.6; margin-top:6px;}
+  /* 时间线 */
+  .tl-scroll{overflow-x:auto; padding-bottom:8px; -webkit-overflow-scrolling:touch;}
+  .tl{display:flex; min-width:760px;}
+  .tl-node{flex:1; position:relative; padding:0 10px;}
+  .tl-node::before{content:""; position:absolute; top:9px; left:0; right:0; height:3px; background:var(--line);}
+  .tl-node:last-child::before{right:10px;}
+  .tl-dot{position:relative; z-index:1; width:20px; height:20px; border-radius:50%; background:#fff;
+    border:3px solid var(--g); margin-bottom:8px;}
+  .tl-node.hard .tl-dot{border-color:var(--danger); background:#f9e3e0;}
+  .tl-node.hard .tl-mon{color:var(--danger);}
+  .tl-mon{font-weight:800; font-size:13px;}
+  .tl-tit{font-size:13px; font-weight:700; margin-top:2px;}
+  .tl-tag{display:inline-block; font-size:10px; border-radius:6px; padding:1px 7px; margin-top:4px;}
+  .tl-tag.hard{background:#f9e3e0; color:var(--danger);}
+  .tl-tag.soft{background:var(--g-soft); color:var(--g-dark);}
+  /* 横向时间线（上时间下任务，可拖拽） */
+  .tlh{display:flex; overflow-x:auto; padding:2px 0 12px; -webkit-overflow-scrolling:touch;}
+  .tlh-col{flex:0 0 260px; position:relative; padding:0 16px 0 0; border-radius:14px;}
+  .tlh-col::before{content:""; position:absolute; top:13px; left:0; right:0; height:3px; border-radius:2px; background:var(--line);}
+  .tlh-col:last-child::before{right:16px;}
+  .tlh-col.dragover{background:var(--g-softer); outline:2px dashed #b8c99a; outline-offset:-4px;}
+  .tlh-head{display:flex; align-items:center; gap:8px; margin-bottom:10px; position:relative; z-index:1;}
+  .tlh-dot{flex:none; width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid var(--g);}
+  .tlh-col.hard .tlh-dot{border-color:var(--danger); background:#f9e3e0;}
+  .tlh-badge{background:var(--g-dark); color:#fff; font-weight:800; font-size:13px; border-radius:999px;
+    padding:6px 14px; letter-spacing:1px; box-shadow:0 5px 12px rgba(95,125,89,.28);}
+  .tlh-col.hard .tlh-badge{background:var(--danger); box-shadow:0 5px 12px rgba(217,108,95,.28);}
+  .tlh-items{display:flex; flex-direction:column; gap:8px; min-height:70px;}
+  .tlh-item{position:relative; background:#fff; border:1px solid #f0eee2; border-radius:12px; padding:9px 12px 9px 16px;
+    box-shadow:var(--shadow); cursor:grab;}
+  .tlh-item::before{content:""; position:absolute; left:0; top:8px; bottom:8px; width:4px; border-radius:4px; background:var(--g);}
+  .tlh-item.hard::before{background:var(--danger);}
+  .tlh-item.dragging{opacity:.4; cursor:grabbing;}
+  .tlh-item b{font-size:13px; display:block;}
+  .tlh-item .tg{display:inline-block; font-size:10px; border-radius:6px; padding:0 7px; font-weight:700; margin-top:3px;}
+  .tlh-item .tg.hard{background:#f9e3e0; color:var(--danger);}
+  .tlh-item .tg.soft{background:var(--g-soft); color:var(--g-dark);}
+  .tlh-item p{font-size:11px; color:var(--sub); margin-top:3px;}
+  .tlh-ops{display:flex; gap:5px; margin-top:7px;}
+  .tlh-ops button{font-size:11px; min-height:30px; padding:3px 9px; cursor:pointer;}
+  .tlh-empty{border:1.5px dashed var(--line); border-radius:12px; padding:14px; text-align:center;
+    font-size:12px; color:var(--sub);}
+  /* 表单 */
+  .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px;}
+  .fg{display:flex; flex-direction:column; gap:4px;}
+  .fg label{font-size:12px; color:var(--sub); font-weight:600;}
+  input,select,textarea{font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:12px;
+    background:#fff; color:var(--text); width:100%; min-height:44px; font-family:inherit;}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--g);}
+  textarea{min-height:64px; resize:vertical;}
+  .form-foot{margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  /* 链接 */
+  .quick{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .quick a{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:10px 16px; text-decoration:none; color:var(--g-dark); font-weight:700;
+    font-size:14px; box-shadow:var(--shadow); min-height:44px;}
+  /* 看板 */
+  .kanban{display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; -webkit-overflow-scrolling:touch;}
+  .kb-col{flex:0 0 250px; background:var(--g-softer); border:1px solid #e6ecd6; border-radius:16px; padding:10px;}
+  .kb-col h3{font-size:13px; display:flex; justify-content:space-between; align-items:center; padding:2px 4px 8px; color:var(--g-dark);}
+  .kb-col h3 .cnt{background:#fff; border-radius:8px; padding:1px 8px; font-size:12px;}
+  .kb-card{background:#fff; border-radius:14px; box-shadow:var(--shadow); padding:10px 12px; margin-bottom:10px; border:1px solid #f0eee2;}
+  .kb-card .t{font-weight:700; font-size:14px;}
+  .kb-card .m{font-size:12px; color:var(--sub); margin-top:3px;}
+  .kb-card .ops{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+  .kb-card .ops button{font-size:12px; padding:8px 10px; min-height:40px;}
+  /* 院校 */
+  .sch-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;}
+  .sch-card{background:#fff; border:1px solid #f0eee2; border-radius:16px; box-shadow:var(--shadow); padding:14px 16px;}
+  .sch-card .nm{font-size:17px; font-weight:800; color:var(--g-dark);}
+  .sch-card .row{font-size:13px; margin-top:6px;}
+  .sch-card .row .k{color:var(--sub); margin-right:6px;}
+  .sch-card select{width:auto; min-height:38px; padding:6px 10px; font-size:14px;}
+  .ddl-chip{display:inline-block; border-radius:8px; padding:2px 8px; font-size:12px; font-weight:700;}
+  .qs-badge{display:inline-block; background:#e8eefb; color:#3b5bdb; border-radius:8px; padding:2px 9px;
+    font-size:11px; font-weight:800; margin-left:8px; vertical-align:2px;}
+  .ddl-safe{background:var(--g-soft); color:var(--g-dark);}
+  .ddl-warn{background:#f6ecd4; color:#a3791f;}
+  .ddl-over{background:#f9e3e0; color:var(--danger);}
+  /* 会议卡 */
+  .mt-card{background:#fff; border:1px solid #f0eee2; border-radius:16px; box-shadow:var(--shadow); padding:14px 16px; margin-bottom:12px;}
+  .mt-card .hd{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap;}
+  .mt-card .hd b{font-size:15px;}
+  .mt-card .blk{margin-top:8px; font-size:13px; white-space:pre-line;}
+  .mt-card .blk .k{color:var(--sub); font-weight:700; margin-right:6px;}
+  /* 记录行 */
+  .hl-row{display:flex; align-items:flex-start; gap:10px; padding:10px 4px; border-bottom:1px dashed var(--line); flex-wrap:wrap;}
+  .hl-row:last-child{border-bottom:none;}
+  .hl-row .chip{flex:none; font-size:11px; border-radius:7px; padding:3px 9px; font-weight:700; background:var(--g-soft); color:var(--g-dark);}
+  .hl-row .txt{flex:1; min-width:180px;}
+  .hl-row .txt .d{font-size:12px; color:var(--sub);}
+  /* 财务 */
+  .fin-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .fin-card{background:var(--card); border:1px solid #f0eee2; border-radius:16px; box-shadow:var(--shadow); padding:14px; text-align:center;}
+  .fin-card .num{font-size:20px; font-weight:800;}
+  .fin-card .num.in{color:var(--income);} .fin-card .num.out{color:var(--danger);}
+  .fin-card .lab{font-size:12px; color:var(--sub);}
+  .progress-bg{height:16px; background:#ece9db; border-radius:999px; overflow:hidden;}
+  .progress-bar{height:100%; background:linear-gradient(90deg,var(--g),#a9c491); border-radius:999px; transition:width .4s;}
+  .fin-row{display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px dashed var(--line); flex-wrap:wrap;}
+  .fin-row:last-child{border-bottom:none;}
+  .fin-row .mon{font-weight:700; width:78px; flex:none;}
+  .fin-row .amt-in{color:var(--income); font-weight:700;}
+  .fin-row .amt-out{color:var(--danger); font-weight:700;}
+  .fin-row .bal{color:var(--g-dark); font-weight:700;}
+  /* 陪伴 & AI 复盘 */
+  .comp{display:flex; align-items:center; gap:14px;}
+  .comp svg{flex:none; cursor:pointer;}
+  .comp .q{font-size:14px; color:var(--g-dark); font-weight:600;}
+  .comp .hint{font-size:11px; color:var(--sub);}
+  .ai-out{background:var(--g-softer); border:1px dashed #ccd9b6; border-radius:14px; padding:14px; font-size:14px; min-height:48px; white-space:pre-line;}
+  .empty{color:var(--sub); font-size:13px; padding:14px 4px; text-align:center;}
+  .banner-note{background:#fdf6e3; border:1px solid #ecd9a8; color:#8a6d1f; border-radius:14px; padding:10px 14px;
+    font-size:13px; margin-bottom:14px; display:none;}
+  /* AI 抽屉 */
+  .ai-fab{position:fixed; right:18px; bottom:86px; z-index:80; width:56px; height:56px; border-radius:50%;
+    border:none; cursor:pointer; background:linear-gradient(135deg,#7d9b76,#a9c491); color:#fff;
+    box-shadow:0 8px 24px rgba(95,125,89,.4); display:flex; align-items:center; justify-content:center;}
+  .ai-fab svg{width:26px; height:26px;}
+  .ai-fab:hover{transform:scale(1.05);}
+  .ai-drawer{position:fixed; top:0; right:-440px; width:min(420px,100%); bottom:0; background:var(--side);
+    border-left:1px solid var(--line); z-index:90; transition:right .28s ease; display:flex; flex-direction:column;}
+  .ai-drawer.open{right:0;}
+  .ai-head{display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line);}
+  .ai-head b{flex:1; font-size:15px; color:var(--g-dark);}
+  .ai-msgs{flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;}
+  .msg{max-width:86%; padding:10px 14px; border-radius:16px; font-size:14px; white-space:pre-line;}
+  .msg.user{align-self:flex-end; background:var(--g); color:#fff; border-bottom-right-radius:4px;}
+  .msg.bot{align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px;}
+  .ai-chips{display:flex; gap:8px; flex-wrap:wrap; padding:0 14px 8px;}
+  .ai-chips button{font-size:12px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer; color:var(--g-dark); min-height:34px;}
+  .ai-input{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--line);}
+  .ai-input input{flex:1;}
+  .ai-set{display:none; padding:14px 16px; border-bottom:1px solid var(--line); background:#fff;}
+  .ai-set .fg{margin-bottom:10px;}
+  .ai-set .hint{font-size:11px; color:var(--sub); line-height:1.6;}
+  /* 移动端适配 */
+  @media (max-width:900px){
+    .side{display:none;}
+    .main{margin-left:0; padding:0 14px 80px;}
+    .topbar{display:flex;}
+    nav.mtabs{display:block;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .fin-cards{gap:8px;} .fin-card .num{font-size:16px;}
+    .banner h1{font-size:19px; padding-right:0;}
+    .banner .mini-stats{position:static; margin-top:12px; justify-content:flex-start;}
+    .banner svg.deco{display:none;}
+    .ai-fab{bottom:70px; right:14px; width:52px; height:52px;}
+    .tl{min-width:680px;}
+  }
+
+  /* ===== 独立版新增 ===== */
+  .search-wrap{position:relative;margin:0 0 12px;}
+  .search-wrap input{width:100%;min-height:44px;border:1px solid #dfe5d3;background:#fff;border-radius:14px;padding:11px 40px 11px 14px;font-size:14px;color:var(--text);outline:none;}
+  .search-wrap input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(125,155,118,.12);}
+  .search-wrap .si{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:17px;pointer-events:none;}
+  .search-results{display:none;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;max-height:360px;overflow-y:auto;}
+  .search-results.open{display:block;}
+  .sr-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px dashed var(--line);cursor:pointer;}
+  .sr-item:last-child{border-bottom:none;}
+  .sr-item:hover{background:var(--g-softer);}
+  .sr-chip{flex:none;font-size:11px;font-weight:700;background:var(--g-soft);color:var(--g-dark);border-radius:8px;padding:2px 7px;margin-top:1px;}
+  .sr-main{flex:1;min-width:0;}
+  .sr-title{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sr-snip{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dr-sec{background:#faf9f1;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+  .dr-sec b{color:var(--g-dark);font-size:13px;display:block;margin-bottom:6px;}
+  .dr-sec ol{margin:0 0 0 18px;padding:0;}
+  .dr-sec li{margin:4px 0;font-size:13px;}
+  .dr-ops{background:#f4f7ec;border:1px solid #dfe8cd;border-radius:14px;padding:12px 14px;margin-top:10px;}
+  .dr-ops b{color:var(--g-dark);font-size:13px;display:block;margin-bottom:6px;}
+  .dr-op{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0;}
+  .dr-op input{margin-top:4px;flex:none;}
+  .dr-pending{background:#fff8e8;border:1px dashed #e6c97a;color:#7a6325;border-radius:12px;padding:10px 12px;font-size:12px;margin-top:8px;}
+  @media (max-width:780px){
+    .search-wrap input{font-size:16px;}
+    .mtabs-inner button{font-size:10px;}
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ===== 侧边栏 ===== -->
+<aside class="side">
+  <div class="brand">
+    <svg height="34" viewBox="0 0 64 64" width="34"><circle cx="32" cy="36" fill="#e4ecd8" r="21" stroke="#5f7d59" stroke-width="3"></circle><path d="M16 22 L23 10 L29 19" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="3"></path><path d="M48 22 L41 10 L35 19" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="3"></path><circle cx="26" cy="33" fill="#3d4a3a" r="2.6"></circle><circle cx="38" cy="33" fill="#3d4a3a" r="2.6"></circle><path d="M27 41 Q32 45 37 41" fill="none" stroke="#3d4a3a" stroke-linecap="round" stroke-width="2.5"></path></svg>
+    <b>半半的工作台</b>
+  </div>
+  <nav class="nav" id="sideNav">
+    <button class="on" data-tab="today"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="16" rx="3" width="18" x="3" y="5"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>今日</button>
+    <button data-tab="school"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10L12 4 2 10l10 6 10-6zM6 12v6c0 1 2.5 3 6 3s6-2 6-3v-6"></path></svg>留学</button>
+    <button data-tab="job"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="13" rx="3" width="18" x="3" y="7"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>求职</button>
+    <button data-tab="work"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="13" rx="3" width="18" x="3" y="7"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>主业</button>
+    <button data-tab="side"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path><path d="M4 20h16"></path></svg>副业</button>
+    <button data-tab="fin"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M5 8c-2 3-2 8 7 13 9-5 9-10 7-13-2.5-3.5-7-2-7-2s-4.5-1.5-7 2z"></path></svg>攒钱</button>
+    <button data-tab="health"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 7.5-9 12z"></path></svg>健康</button>
+  <button data-tab="diary"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>日记</button>
+  </nav>
+  <div class="side-foot">求职 × 港硕 × 攒钱<br>半半，慢慢来比较快 🌿</div>
+</aside>
+
+<!-- ===== 主区 ===== -->
+<div class="main">
+  <div class="topbar">
+    <svg height="28" viewBox="0 0 64 64" width="28"><circle cx="32" cy="36" fill="#e4ecd8" r="21" stroke="#5f7d59" stroke-width="3"></circle><path d="M16 22 L23 10 L29 19" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="3"></path><path d="M48 22 L41 10 L35 19" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="3"></path><circle cx="26" cy="33" fill="#3d4a3a" r="2.6"></circle><circle cx="38" cy="33" fill="#3d4a3a" r="2.6"></circle><path d="M27 41 Q32 45 37 41" fill="none" stroke="#3d4a3a" stroke-linecap="round" stroke-width="2.5"></path></svg>
+    <b>半半的工作台</b>
+    <span class="sync-badge mini-stat" id="syncBadge" style="margin-left:auto;"><span class="t" id="syncText">同步中…</span></span>
+  </div>
+
+  <div class="banner" id="bannerBox">
+    <div class="date-line" style="display:flex; align-items:center; gap:10px;"><span id="bannerDate">—</span><button class="mini-btn btn-ghost" id="openSet" style="min-height:32px; padding:5px 12px; font-size:12px;">⚙ 设置与备份</button></div>
+    <h1 id="greetLine">半半，你好</h1>
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="n" data-sp-bindable="database" data-sp-database-id="6n9YGw6bLP2x4rNvpFvAg9" id="bnTodo">0</div><div class="t">今日待办</div></div>
+      <div class="mini-stat"><div class="n" data-sp-bindable="database" data-sp-database-id="6n9YGw6bLP2x4rNvpFvAg9" id="bnDone">0</div><div class="t">近7天完成</div></div>
+      <div class="mini-stat"><div class="n" data-sp-bindable="database" data-sp-database-id="S8tFT5nVUikNO9wqLgNT7b" id="bnDdl">—</div><div class="t">最近港校DDL</div></div>
+    </div>
+    <svg class="deco" height="60" viewBox="0 0 150 60" width="150">
+      <ellipse cx="30" cy="55" fill="#c9dba6" opacity=".7" rx="26" ry="8"></ellipse>
+      <ellipse cx="80" cy="57" fill="#dbe7bd" opacity=".7" rx="34" ry="7"></ellipse>
+      <ellipse cx="126" cy="55" fill="#c9dba6" opacity=".7" rx="22" ry="7"></ellipse>
+      <circle cx="40" cy="30" fill="#e8b86d" r="6"></circle><circle cx="52" cy="22" fill="#d96c5f" opacity=".8" r="4"></circle>
+      <circle cx="98" cy="26" fill="#a9c491" r="5"></circle><circle cx="112" cy="34" fill="#e8b86d" opacity=".85" r="4"></circle>
+    </svg>
+  </div>
+
+  <div class="banner-note" id="offBanner">当前为本地模式：数据保存在本机浏览器；连接腾讯云开发后可跨设备同步。</div>
+
+  <!-- ===== 今日 ===== -->
+  <section class="panel on" id="panel-today">
+    <div class="search-wrap">
+      <input id="todaySearch" type="search" placeholder="搜索任务、日记、灵感、岗位、时间线…" autocomplete="off">
+      <span class="si">⌕</span>
+      <div class="search-results" id="todaySearchResults"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" data-sp-bindable="database" data-sp-database-id="dcCgKwyr3Fq6Y8W3H2yxUW" id="stOffer">0</div><div class="lab">Offer 数</div></div>
+      <div class="stat"><div class="num" data-sp-bindable="database" data-sp-database-id="dcCgKwyr3Fq6Y8W3H2yxUW" id="stSent">0</div><div class="lab">已投递岗位</div></div>
+      <div class="stat"><div class="num" data-sp-bindable="database" data-sp-database-id="S8tFT5nVUikNO9wqLgNT7b" id="stSch">0</div><div class="lab">港校申请中</div></div>
+      <div class="stat"><div class="num" data-sp-bindable="database" data-sp-database-id="wOMTQ2cv0ywtVeXW4bXuKK" id="stBal">¥0</div><div class="lab">累计结余</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><rect height="16" rx="3" width="18" x="3" y="5"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>日历 <span class="sub">格子直接显示任务；点「＋」添加；连点两个日期选中时间段</span></h2>
+      <div class="cal-head">
+        <div class="cal-title" id="calTitle">—</div>
+        <div class="cal-nav">
+          <button class="mini-btn btn-ghost" id="calPrev">‹</button>
+          <button class="mini-btn btn-ghost" id="calNext">›</button>
+          <button class="mini-btn btn-main" id="calAddBtn" style="min-height:36px; min-width:40px;" title="添加任务">＋</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="rangeBox" style="display:none; margin-top:10px; background:#f4f7ec; border:1px solid #e3e8d2; border-radius:14px; padding:12px 14px;">
+        <div id="rangeTitle" style="font-weight:800; font-size:14px;">已选时间段</div>
+        <div class="sub" style="margin-top:2px;">这段时间的任务和碎碎念可以一键处理：</div>
+        <div class="form-foot" style="margin-top:8px;">
+          <button class="mini-btn btn-ai" id="rangeAiBtn" style="min-height:40px;">✦ AI 总结分析并归类到各模块</button>
+          <button class="mini-btn btn-main" id="rangeAddBtn" style="min-height:40px;">＋ 添加这段的安排</button>
+          <button class="mini-btn btn-ghost" id="rangeCancel" style="min-height:40px;">取消</button>
+        </div>
+        <div id="rangeAiOut" style="display:none; background:#fff; border-radius:12px; padding:10px 12px; margin-top:8px; font-size:13px; white-space:pre-wrap; line-height:1.6;"></div>
+      </div>
+      <div class="sec-title" id="dayTitle" style="font-size:14px; margin:14px 0 6px;">当日任务</div>
+      <div id="dayList"><div class="empty">—</div></div>
+      <div class="form-foot">
+        <button class="mini-btn btn-ghost" id="sdToggle" style="min-height:40px;">⇩ 从闪电清单导入</button>
+        <span class="sub">闪电清单没有开放接口没法实时同步；把它的任务列表复制过来，一行一条，一键进日历</span>
+      </div>
+      <div id="sdBox" style="display:none; margin-top:8px;">
+        <textarea id="sdText" name="shandian_text" placeholder="粘贴任务，一行一条，支持行首带日期：
+2026-12-15 交作品集初稿
+12月20日 发小红书笔记
+不带日期的会存到当前选中日期"></textarea>
+        <div class="form-foot"><button class="mini-btn btn-main" id="sdImport" style="min-width:120px;">解析并导入</button><span class="sub" id="sdHint"></span></div>
+      </div>
+      <div id="quickAddBox" style="display:none; margin-top:12px;">
+        <div class="sec-title" style="font-size:14px; margin:4px 0 8px;">添加任务（结束日期填了就是跨天任务）</div>
+        <form id="taskForm">
+          <div class="form-grid">
+            <div class="fg" style="grid-column:1/-1;"><label>任务内容 *</label><input name="task_text" placeholder="要做什么？" required="" type="text"></div>
+            <div class="fg"><label>开始日期</label><input id="taskDate" name="task_date" type="date"></div>
+            <div class="fg"><label>结束日期（可选）</label><input id="taskEnd" name="task_end" type="date"></div>
+            <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="task_note" placeholder="可选" type="text"></div>
+          </div>
+          <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>今日点评 <span class="sub">优先顺序 · 事实提醒 · 情绪反馈</span></h2>
+      <div class="form-foot" style="margin-top:0;margin-bottom:8px;">
+        <button class="mini-btn btn-ai" id="dailyReviewBtn" style="min-height:40px;">✦ 生成今日点评</button>
+        <button class="mini-btn btn-ghost" id="dailyReviewRefresh" style="min-height:40px;">强制重算</button>
+        <span class="sub" id="dailyReviewMeta">只读取相关日期，自动缓存</span>
+      </div>
+      <div class="ai-out" id="dailyReviewOut"><div class="sub">点「生成今日点评」：先列出今天该先做什么，再分事实层和情绪层给建议；识别到决策时，会先给你预览，点确认才写入时间线。</div></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h16M6 20V9M12 20V4M18 20v-7"></path></svg>决策时间线 <span class="sub">2026.12 → 2027.09 · 拖动卡片换阶段（手机用左移/右移按钮）</span></h2>
+      <div id="tlBody"><div class="empty">加载中…</div></div>
+      <div class="form-foot">
+        <button class="mini-btn btn-ghost" id="tlAddBtn" style="min-height:40px;">＋ 添加里程碑</button>
+        <span class="sub">阶段名相同的事项会归进同一个节点；一个阶段可以放多条</span>
+      </div>
+      <form id="tlForm" style="display:none; margin-top:12px;">
+        <div class="form-grid">
+          <div class="fg"><label>阶段名称 *</label><input name="tl_stage" placeholder="如：12月 / 3-4月 / 9月" required="" type="text"></div>
+          <div class="fg"><label>事项标题 *</label><input name="tl_title" placeholder="如：递交港理工申请" required="" type="text"></div>
+          <div class="fg"><label>类型</label><select id="tlType" name="tl_type"><option value="">请选择</option></select></div>
+          <div class="fg"><label>顺序（小在前）</label><input inputmode="numeric" name="tl_order" placeholder="留空自动排最后" type="number"></div>
+          <div class="fg" style="grid-column:1/-1;"><label>说明</label><input name="tl_desc" placeholder="可选" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存事项</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>AI 复盘 <span class="sub">根据真实数据生成；先在右上角「⚙ 设置与备份」连接腾讯云 AI</span></h2>
+      <div class="ai-out" id="aiReviewOut">点击下面的按钮，AI 会根据本周任务、岗位进展、攒钱和港校申请情况给你一段复盘。</div>
+      <div class="form-foot"><button class="mini-btn btn-ai" id="aiReviewBtn">✦ 生成本周复盘</button></div>
+    </div>
+
+    <div class="card">
+      <div class="comp">
+        <svg aria-label="陪伴形象" height="60" id="compSvg" role="img" viewBox="0 0 64 64" width="60">
+          <circle cx="32" cy="34" fill="#e4ecd8" r="22"></circle>
+          <circle cx="32" cy="34" fill="none" r="22" stroke="#5f7d59" stroke-width="2.5"></circle>
+          <path d="M14 20 L22 8 L28 18" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="2.5"></path>
+          <path d="M50 20 L42 8 L36 18" fill="#e4ecd8" stroke="#5f7d59" stroke-linejoin="round" stroke-width="2.5"></path>
+          <circle cx="25" cy="31" fill="#3d4a3a" r="2.6"></circle>
+          <circle cx="39" cy="31" fill="#3d4a3a" r="2.6"></circle>
+          <path d="M26 40 Q32 45 38 40" fill="none" stroke="#3d4a3a" stroke-linecap="round" stroke-width="2.5"></path>
+          <circle cx="21" cy="38" fill="#e8b86d" opacity=".85" r="3"></circle>
+          <circle cx="43" cy="38" fill="#e8b86d" opacity=".85" r="3"></circle>
+        </svg>
+        <div>
+          <div class="q" id="compQuote">一步一步来，方向对就不怕路远。</div>
+          <div class="hint">点我换一句鼓励</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 求职 ===== -->
+  <section class="panel" id="panel-job">
+    <div class="quick">
+      <a href="https://www.zhipin.com" rel="noopener" target="_blank">Boss直聘 ↗</a>
+      <a href="https://www.linkedin.cn" rel="noopener" target="_blank">领英 ↗</a>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>新增岗位</h2>
+      <form id="jobForm">
+        <div class="form-grid">
+          <div class="fg"><label>公司 *</label><input name="job_company" placeholder="公司名" required="" type="text"></div>
+          <div class="fg"><label>岗位 *</label><input name="job_title" placeholder="岗位名称" required="" type="text"></div>
+          <div class="fg"><label>渠道</label><select id="jobChannel" name="job_channel"><option value="">请选择</option></select></div>
+          <div class="fg"><label>投递日期</label><input name="job_date" type="date"></div>
+          <div class="fg"><label>状态</label><select id="jobStatus" name="job_status"><option value="">请选择</option></select></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="job_note" placeholder="链接、内推人、面试要点…" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存岗位</button><span class="sub">状态可直接在看板上点按钮推进</span></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><rect height="16" rx="3" width="18" x="3" y="4"></rect><path d="M3 10h18M9 10v10"></path></svg>岗位看板 <span class="sub">左右滑动查看更多状态列</span></h2>
+      <div class="kanban" id="kanban"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== 留学 ===== -->
+  <section class="panel" id="panel-school">
+    <div class="card" style="background:linear-gradient(120deg,#f4f7ec,#fbf8ea); border:1px solid #e3e8d2;">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"></path></svg>我的背景速览（申请定位卡，随时提醒自己筹码在哪）</h2>
+      <div style="font-size:14px;">
+        <p style="margin-top:2px;"><b>学历：</b>东莞理工学院（双非一本）文化产业管理 · 均分 86.9/100 · GPA 3.7/5.0 · 2026 届</p>
+        <p style="margin-top:4px;"><b>语言：</b>雅思 6.5（小分 5.5，弱项写作/听力）→ 计划单科重考：先补写作目标 6.0。港科 6.5(5.5)、港大 MCCC 6.0(5.5)、城大 6.0 都已达标；英国卡迪夫/QUB 也是 6.5(5.5) 可直申</p>
+        <p style="margin-top:4px;"><b>核心筹码：</b>麒麟舞非遗长卷毕设（主创+策展）｜团市委宣传部实习（公众号 10w+、视频 20w+）｜小红书 3000+ 粉有商家合作｜设计奖项一批（国青杯一等奖、中国好创意二等奖等）</p>
+        <p style="margin-top:4px;"><b>申请主线：</b>港科中国文化（已递交，主力）· 港理中国文化 · 城大创意媒体 · 备选澳门大学；港加申：中大文化管理/跨文化、港大 MCCC、浸会视艺、教大艺商遗产、岭南遗产管理（保底）；英国一年制 Plan B：卡迪夫 / QUB / 莱斯特（5.5 小分可申）→ 利兹（需 6.0 或语言班）</p>
+        <p class="sub" style="margin-top:6px;">数据来源：hkmdedu.cn 项目库 + 各校官网；学费/截止日期申请前请再上官网核对一次。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10L12 4 2 10l10 6 10-6zM6 12v6c0 1 2.5 3 6 3s6-2 6-3v-6"></path></svg>院校档案 <span class="sub">港理工 / 港城已在列，海外备选直接新增</span></h2>
+      <div class="sch-grid" id="schGrid"><div class="empty">加载中…</div></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>新增院校（含海外备选）</h2>
+      <form id="schForm">
+        <div class="form-grid">
+          <div class="fg"><label>院校名称 *</label><input name="sch_name" placeholder="如：香港理工大学" required="" type="text"></div>
+          <div class="fg"><label>专业方向</label><input name="sch_major" placeholder="专业 / 项目名" type="text"></div>
+          <div class="fg"><label>官网链接</label><input name="sch_url" placeholder="https://…" type="url"></div>
+          <div class="fg"><label>雅思要求</label><input name="sch_ielts" placeholder="如：总分6.5 小分6" type="text"></div>
+          <div class="fg"><label>申请截止日期</label><input name="sch_deadline" type="date"></div>
+          <div class="fg"><label>申请进度</label><select id="schProgress" name="sch_progress"><option value="">请选择</option></select></div>
+          <div class="fg" style="grid-column:1/-1;"><label>申请材料清单</label><textarea name="sch_materials" placeholder="成绩单 / 语言成绩 / 作品集 / 推荐信…"></textarea></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="sch_note" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存院校</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== 工作 ===== -->
+  <section class="panel" id="panel-work">
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path></svg>AI 帮你整理会议 <span class="sub">把录音转写 / 随手记贴进下面，AI 自动填表</span></h2>
+      <div class="fg" style="margin-bottom:10px;">
+        <label>原始笔记（会议录音转写、随手记、聊天记录都行）</label>
+        <textarea id="rawNotes" name="raw_meeting_notes" placeholder="例：今天和王经理碰了下，他们想拿文创纸品的独家授权，我报了单领域独家的价，他说要回去跟老板确认，下周三前给答复，另外还问了买断的价格…"></textarea>
+      </div>
+      <div class="form-foot"><button class="mini-btn btn-ai" id="aiTidyBtn" style="min-width:160px;">✦ AI 整理并填表</button><span class="sub">填完检查一下，再点下方「保存纪要」</span></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg>会议纪要</h2>
+      <form id="mtForm">
+        <div class="form-grid">
+          <div class="fg"><label>会议日期</label><input name="mt_date" type="date"></div>
+          <div class="fg"><label>会议主题</label><input name="mt_topic" placeholder="一句话主题" type="text"></div>
+          <div class="fg"><label>参会人员</label><input name="mt_attendees" placeholder="我 / 对方…" type="text"></div>
+          <div class="fg" style="grid-column:1/-1;"><label>会议要点</label><textarea name="mt_points" placeholder="每条一行"></textarea></div>
+          <div class="fg" style="grid-column:1/-1;"><label>跟进事项</label><textarea name="mt_followups" placeholder="每条一行"></textarea></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="mt_note" placeholder="可选" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存纪要</button></div>
+      </form>
+      <div class="sec-title" style="font-size:14px; margin:18px 0 8px;">已存纪要</div>
+      <div id="mtList"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== 副业 ===== -->
+  <section class="panel" id="panel-side">
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><rect height="13" rx="3" width="18" x="3" y="7"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"></path></svg>插画接单 <span class="sub">客户 / 项目 / 报价 / 交付状态</span></h2>
+      <form id="orderForm">
+        <div class="form-grid">
+          <div class="fg"><label>客户 *</label><input name="od_client" placeholder="商家 / 品牌名" required="" type="text"></div>
+          <div class="fg"><label>项目 *</label><input name="od_project" placeholder="如：文创纸品插画 3 张" required="" type="text"></div>
+          <div class="fg"><label>报价（¥）</label><input inputmode="numeric" name="od_price" placeholder="0" type="number"></div>
+          <div class="fg"><label>接单日期</label><input name="od_start" type="date"></div>
+          <div class="fg"><label>交付截止</label><input name="od_due" type="date"></div>
+          <div class="fg"><label>交付状态</label><select id="odStatus" name="od_status"><option value="">请选择</option></select></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="od_note" placeholder="甲方要求、修改轮次…" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存接单</button><span class="sub">状态可在卡片上直接改</span></div>
+      </form>
+      <div class="sec-title" style="font-size:14px; margin:18px 0 8px;">接单记录</div>
+      <div id="orderList"><div class="empty">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4V4z"></path><path d="M8 9h8M8 12h5"></path></svg>自媒体选题 <span class="sub">雅思 / 港硕 / 插画方向</span></h2>
+      <form id="topicForm">
+        <div class="form-grid">
+          <div class="fg"><label>选题标题 *</label><input name="tp_title" placeholder="想发什么" required="" type="text"></div>
+          <div class="fg"><label>平台</label><select id="tpPlatform" name="tp_platform"><option value="">请选择</option></select></div>
+          <div class="fg"><label>方向</label><select id="tpDirection" name="tp_direction"><option value="">请选择</option></select></div>
+          <div class="fg"><label>状态</label><select id="tpStatus" name="tp_status"><option value="">请选择</option></select></div>
+          <div class="fg"><label>发布日期</label><input name="tp_date" type="date"></div>
+          <div class="fg"><label>数据表现</label><input name="tp_data" placeholder="赞 / 藏 / 涨粉…" type="text"></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="tp_note" placeholder="参考链接、封面思路…" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存选题</button></div>
+      </form>
+      <div class="sec-title" style="font-size:14px; margin:18px 0 8px;">选题记录</div>
+      <div id="topicList"><div class="empty">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"></path><circle cx="12" cy="12" r="5"></circle></svg>每日热点 <span class="sub">看到就随手贴进来，按日期存档</span></h2>
+      <div class="form-foot" style="margin-top:0; margin-bottom:10px;">
+        <input id="hotspotInput" name="hotspot_text" placeholder="粘贴今天看到的热点 / 选题灵感…" style="flex:1; min-width:200px;" type="text">
+        <button class="mini-btn btn-main" id="hotspotBtn">存档</button>
+      </div>
+      <div id="hotList"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== 攒钱 ===== -->
+  <section class="panel" id="panel-fin">
+    <div class="fin-cards">
+      <div class="fin-card"><div class="num in" data-sp-bindable="database" data-sp-database-id="wOMTQ2cv0ywtVeXW4bXuKK" id="finTotal">¥0</div><div class="lab">累计结余</div></div>
+      <div class="fin-card"><div class="num" data-sp-bindable="database" data-sp-database-id="wOMTQ2cv0ywtVeXW4bXuKK" id="finMonth">¥0</div><div class="lab">本月结余</div></div>
+      <div class="fin-card"><div class="num out" id="finTargetLab">未设置</div><div class="lab">攒钱目标</div></div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M5 8c-2 3-2 8 7 13 9-5 9-10 7-13-2.5-3.5-7-2-7-2s-4.5-1.5-7 2z"></path></svg>攒钱进度</h2>
+      <div class="progress-bg"><div class="progress-bar" id="finBar" style="width:0%"></div></div>
+      <p class="sub" id="finPct" style="margin-top:6px;">0%</p>
+      <div class="form-foot"><span class="sub">目标金额在右上角「⚙ 设置与备份」里修改</span></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>记一笔（按月）</h2>
+      <form id="finForm">
+        <div class="form-grid">
+          <div class="fg"><label>月份 *</label><input name="fin_month" placeholder="如：2026-12" required="" type="text"></div>
+          <div class="fg"><label>收入（¥）</label><input inputmode="numeric" name="fin_income" placeholder="0" type="number"></div>
+          <div class="fg"><label>支出（¥）</label><input inputmode="numeric" name="fin_expense" placeholder="0" type="number"></div>
+          <div class="fg"><label>备注</label><input name="fin_note" placeholder="可选" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存记录</button><span class="sub">手动记录，不连银行；结余 = 收入 - 支出</span></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>月度记录</h2>
+      <div id="finList"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== 健康 ===== -->
+  <section class="panel" id="panel-health">
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 6-8 3 4"></path><path d="M3 21h18"></path></svg>体重趋势</h2>
+      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+        <div class="mini-stat"><div class="n" data-sp-bindable="database" data-sp-database-id="OSUt0Is4OZwRunPVRaRC8N" id="wtLatest">—</div><div class="t">最近体重</div></div>
+        <div class="mini-stat"><div class="n" id="wtChange">—</div><div class="t">较上次</div></div>
+      </div>
+      <div id="wtChart" style="margin-top:10px;"></div>
+      <form id="wtForm" style="margin-top:6px;">
+        <div class="form-grid">
+          <div class="fg"><label>称重日期</label><input name="wt_date" type="date"></div>
+          <div class="fg"><label>体重（kg）</label><input inputmode="decimal" name="wt_value" placeholder="如：58.2" step="0.1" type="number"></div>
+          <div class="fg"><label>备注</label><input name="wt_note" placeholder="可选" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">记录体重</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>复诊 &amp; 检查 <span class="sub">牙齿矫正 / 眼睛检查记录</span></h2>
+      <form id="hlForm">
+        <div class="form-grid">
+          <div class="fg"><label>类型</label><select id="hlType" name="hl_type"><option value="">请选择</option></select></div>
+          <div class="fg"><label>记录日期</label><input name="hl_date" type="date"></div>
+          <div class="fg"><label>项目</label><input name="hl_item" placeholder="如：复诊+调整钢丝" type="text"></div>
+          <div class="fg" style="grid-column:1/-1;"><label>医生反馈 / 注意事项</label><input name="hl_feedback" type="text"></div>
+          <div class="fg" style="grid-column:1/-1;"><label>备注</label><input name="hl_note" placeholder="可选" type="text"></div>
+        </div>
+        <div class="form-foot"><button class="mini-btn btn-main" style="min-width:120px;" type="submit">保存记录</button></div>
+      </form>
+      <div class="sec-title" style="font-size:14px; margin:18px 0 8px;">历史记录</div>
+      <div id="hlList"><div class="empty">加载中…</div></div>
+    </div>
+
+  </section>
+
+  <!-- ===== 日记 ===== -->
+  <section class="panel" id="panel-diary">
+    <div class="search-wrap">
+      <input id="diarySearch" type="search" placeholder="搜索日记、心情、碎碎念…" autocomplete="off">
+      <span class="si">⌕</span>
+      <div class="search-results" id="diarySearchResults"></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>写日记 <span class="sub">今天的形式、心情、烦恼，写什么都行；日历上会标出来</span></h2>
+      <div class="form-grid">
+        <div class="fg"><label>日期</label><input id="diDate" name="diary_date" type="date"></div>
+        <div class="fg"><label>今天的心情（选填）</label><select id="diMood" name="diary_mood"><option value="">请选择</option></select></div>
+        <div class="fg" style="grid-column:1/-1;"><label>日记内容</label><textarea id="diContent" name="diary_content" placeholder="今天发生了什么？有什么烦恼？一句话碎碎念或长文都行…" style="min-height:110px;"></textarea></div>
+      </div>
+      <div class="form-foot">
+        <button class="mini-btn btn-ai" id="diAiBtn" style="min-height:42px;">✦ AI 点评今天</button>
+        <button class="mini-btn btn-main" id="diSaveBtn" style="min-height:42px;">保存日记</button>
+      </div>
+      <div id="diAiOut" style="display:none; background:#fff; border:1px solid #f0eee2; border-radius:12px; padding:12px 14px; margin-top:8px; font-size:13px; white-space:pre-wrap; line-height:1.7;"></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic" fill="none" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"></path><path d="M3 4v5h5"></path></svg>历史日记</h2>
+      <div id="diaryList"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== 设置弹窗 ===== -->
+<div class="modal-mask" id="setMask">
+  <div class="modal">
+    <h3><svg fill="none" height="16" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24" width="16"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>设置与备份
+      <button class="mini-btn btn-ghost x" id="setClose" style="min-height:34px;">关闭</button></h3>
+    <div class="grp">
+      <div class="gt">☁ 云端同步 & AI（腾讯云开发）</div>
+      <div class="fg" style="margin-bottom:8px;"><label>云端 API 地址</label><input id="cloudApiBase" placeholder="https://你的环境.app.tcloudbase.com/api" type="url"></div>
+      <div class="fg" style="margin-bottom:8px;"><label>访问口令</label><input id="cloudPasscode" placeholder="只在连接时提交，不保存明文" type="password"></div>
+      <div class="fg" style="margin-bottom:8px;"><label>AI 模型（可选）</label><input id="aiModel" placeholder="留空使用云函数默认模型" type="text"></div>
+      <div class="form-foot"><button class="mini-btn btn-main" id="cloudConnectBtn" style="min-height:40px;">连接并同步</button><button class="mini-btn btn-ghost" id="cloudSyncBtn" style="min-height:40px;">立即同步</button><button class="mini-btn btn-ghost" id="cloudLogoutBtn" style="min-height:40px;">断开云端</button></div>
+      <div class="hint" id="cloudHint">当前为本地模式（数据保存在本机浏览器）。API Key 只放腾讯云函数环境变量，不进页面；留空也能离线使用，只是不能跨设备同步和调用 AI。</div>
+    </div>
+    <div class="grp">
+      <div class="gt">🧠 个人记忆卡（省 token、更贴合你）</div>
+      <div class="fg"><label>只写长期不变的背景、目标、偏好和边界；每次 AI 调用都会带上它，避免反复解释。</label><textarea id="profileInput" style="min-height:92px;"></textarea></div>
+      <div class="form-foot"><button class="mini-btn btn-main" id="profileSaveBtn" style="min-height:40px;">保存记忆卡</button></div>
+    </div>
+    <div class="grp">
+      <div class="gt">📊 备份与迁移</div>
+      <div class="form-foot" style="margin-top:0;">
+        <button class="mini-btn btn-main" id="btnExportJson" style="min-height:40px;">导出完整 JSON</button>
+        <button class="mini-btn btn-ghost" id="btnImportJson" style="min-height:40px;">导入 JSON</button>
+        <input id="importJsonFile" accept="application/json,.json" style="display:none;" type="file">
+        <button class="mini-btn btn-ghost" id="btnExport" style="min-height:40px;">导出 Excel 备份</button>
+      </div>
+      <div class="hint">JSON 包含 13 张表、记录 ID、攒钱目标和个人记忆卡，用于换设备与迁移；Excel 备份可用 Excel / WPS 直接打开。</div>
+    </div>
+    <div class="grp">
+      <div class="gt">💰 攒钱目标</div>
+      <div class="form-foot" style="margin-top:0;">
+        <div class="fg" style="flex:1;"><input id="goalInput" inputmode="numeric" name="goal_amount" placeholder="如：200000" type="number"></div>
+        <button class="mini-btn btn-main" id="goalBtn" style="min-height:40px;">保存</button>
+      </div>
+    </div>
+    <div class="grp">
+      <div class="gt">🧹 示例数据</div>
+      <div class="form-foot" style="margin-top:0;">
+        <button class="mini-btn btn-danger" id="btnClearDemo" style="min-height:40px;">清空示例数据</button>
+        <span class="hint" style="margin-left:6px;">删除所有含「示例」标记的记录，不可恢复。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 时间线编辑弹窗 ===== -->
+<div class="modal-mask" id="tlEditMask">
+  <div class="modal" style="width:min(430px,100%);">
+    <h3>✏️ 编辑时间线事项 <button class="mini-btn btn-ghost x" id="tlEditClose" style="min-height:34px;">关闭</button></h3>
+    <form id="tlEditForm">
+      <input id="tlEditId" type="hidden">
+      <div class="fg" style="margin-bottom:8px;"><label>阶段名称 *</label><input id="tlEditStage" required type="text"></div>
+      <div class="fg" style="margin-bottom:8px;"><label>事项标题 *</label><input id="tlEditTitle" required type="text"></div>
+      <div class="fg" style="margin-bottom:8px;"><label>类型</label><select id="tlEditType"></select></div>
+      <div class="fg" style="margin-bottom:8px;"><label>顺序（小在前）</label><input id="tlEditOrder" inputmode="numeric" type="number"></div>
+      <div class="fg" style="margin-bottom:8px;"><label>说明</label><textarea id="tlEditDesc" style="min-height:70px;"></textarea></div>
+      <div class="form-foot"><button class="mini-btn btn-main" type="submit">保存修改</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 记录详情弹窗 ===== -->
+<div class="modal-mask" id="recordDetailMask">
+  <div class="modal" style="width:min(520px,100%);">
+    <h3><span id="recordDetailTitle">记录详情</span><button class="mini-btn btn-ghost x" id="recordDetailClose" style="min-height:34px;">关闭</button></h3>
+    <div id="recordDetailBody" style="font-size:13px;line-height:1.75;"></div>
+    <div class="form-foot"><button class="mini-btn btn-main" id="recordDetailGo">去对应模块</button></div>
+  </div>
+</div>
+
+<!-- ===== AI 助手抽屉 ===== -->
+<button aria-label="打开 AI 助手" class="ai-fab" id="aiFab">
+  <svg fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+</button>
+<div class="ai-drawer" id="aiDrawer">
+  <div class="ai-head">
+    <svg fill="none" height="18" stroke="#5f7d59" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path></svg>
+    <b>半半的 AI 助手</b>
+    <button class="mini-btn btn-ghost" id="aiSetBtn" style="min-height:36px;">设置</button>
+    <button class="mini-btn btn-ghost" id="aiClose" style="min-height:36px;">收起</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs">
+    <div class="msg bot">你好呀，我是半半的 AI 助手 🌿<br>可以让我：整理会议纪要、写跟进消息、复盘本周进展、规划申请材料清单。<br>第一次使用请先点右上角「设置」连接腾讯云开发 API 和访问口令。</div>
+  </div>
+  <div class="ai-chips">
+    <button data-ai-chip="复盘一下我本周的进展，给出下周建议">本周复盘</button>
+    <button data-ai-chip="帮我写一条礼貌的跟进消息，问品牌方报价的答复">跟进消息</button>
+    <button data-ai-chip="帮我列一个港理工申请材料清单和准备顺序">材料清单</button>
+    <button data-ai-chip="结合我的求职和申请进展，帮我重新排一下决策时间线。先给建议，我确认后再直接帮我改好">排时间线</button>
+  </div>
+  <div class="ai-input">
+    <input id="aiInput" placeholder="问点什么…" type="text">
+    <button class="mini-btn btn-main" id="aiSend">发送</button>
+  </div>
+</div>
+
+<!-- ===== 移动端底栏 ===== -->
+<nav class="mtabs"><div class="mtabs-inner" id="mtabNav">
+  <button class="on" data-tab="today"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="16" rx="3" width="18" x="3" y="5"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>今日</button>
+  <button data-tab="school"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10L12 4 2 10l10 6 10-6zM6 12v6c0 1 2.5 3 6 3s6-2 6-3v-6"></path></svg>留学</button>
+  <button data-tab="job"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="13" rx="3" width="18" x="3" y="7"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>求职</button>
+  <button data-tab="work"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="13" rx="3" width="18" x="3" y="7"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>主业</button>
+    <button data-tab="side"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"></path><path d="M4 20h16"></path></svg>副业</button>
+  <button data-tab="fin"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M5 8c-2 3-2 8 7 13 9-5 9-10 7-13-2.5-3.5-7-2-7-2s-4.5-1.5-7 2z"></path></svg>攒钱</button>
+  <button data-tab="health"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 7.5-9 12z"></path></svg>健康</button>
+  <button data-tab="diary"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>日记</button>
+</div></nav>
+
+<!-- ===== 展示模板 ===== -->
+<template id="tpl-job">
+  <div class="kb-card">
+    <div class="t"><span data-field="公司"></span> · <span data-field="岗位名称"></span></div>
+    <div class="m"><span data-field="投递渠道"></span> | <span data-field="投递日期"></span></div>
+    <div class="m">状态：<span data-field="岗位状态"></span></div>
+    <div class="m"><span data-field="岗位备注"></span></div>
+  </div>
+</template>
+<template id="tpl-sch">
+  <div class="sch-card">
+    <div class="nm"><span data-field="院校名称"></span></div>
+    <div class="row"><span class="k">专业</span><span data-field="专业方向"></span></div>
+    <div class="row"><span class="k">官网</span><span data-field="官网链接"></span></div>
+    <div class="row"><span class="k">雅思</span><span data-field="雅思要求"></span></div>
+    <div class="row"><span class="k">截止</span><span data-field="申请截止日期"></span></div>
+    <div class="row"><span class="k">材料</span><span data-field="申请材料清单"></span></div>
+    <div class="row"><span class="k">进度</span><span data-field="申请进度"></span></div>
+    <div class="row"><span class="k">备注</span><span data-field="申请备注"></span></div>
+  </div>
+</template>
+<template id="tpl-mt">
+  <div class="mt-card">
+    <div class="hd"><b data-field="会议主题"></b><span class="sub" data-field="会议日期"></span></div>
+    <div class="blk"><span class="k">参会</span><span data-field="参会人员"></span></div>
+    <div class="blk"><span class="k">要点</span><span data-field="会议要点"></span></div>
+    <div class="blk"><span class="k">跟进</span><span data-field="跟进事项"></span></div>
+    <div class="blk"><span class="k">备注</span><span data-field="会议备注"></span></div>
+  </div>
+</template>
+<template id="tpl-hl">
+  <div class="hl-row">
+    <span class="chip" data-field="健康类型"></span>
+    <div class="txt"><div data-field="健康项目"></div><div class="d" data-field="记录日期"></div><div class="d" data-field="反馈说明"></div><div class="d" data-field="健康备注"></div></div>
+  </div>
+</template>
+<template id="tpl-fin">
+  <div class="fin-row">
+    <span class="mon" data-field="账单月份"></span>
+    <span class="amt-in" data-field="收入金额"></span>
+    <span class="amt-out" data-field="支出金额"></span>
+    <span class="bal" data-field="财务备注"></span>
+  </div>
+</template>
+<template id="tpl-md">
+  <div class="hl-row">
+    <span class="chip" data-field="心情状态"></span>
+    <div class="txt"><div data-field="心情一句话"></div><div class="d" data-field="心情日期"></div></div>
+  </div>
+</template>
+<template id="tpl-task">
+  <div class="focus-item">
+    <span class="tag" data-field="优先级"></span>
+    <div class="txt"><div data-field="任务内容"></div><div class="d" data-field="任务日期"></div><div class="d" data-field="任务结束日期"></div><div class="d" data-field="任务备注"></div></div>
+  </div>
+</template>
+<template id="tpl-tl">
+  <div class="vtl-item">
+    <div class="bd"><b data-field="事项标题"></b><span class="tg" data-field="事项类型"></span><p data-field="事项说明"></p></div>
+    <div class="d" data-field="阶段名称" style="display:none;"></div>
+    <div class="d" data-field="排序" style="display:none;"></div>
+  </div>
+</template>
+<template id="tpl-order">
+  <div class="mt-card">
+    <div class="hd"><b><span data-field="客户名称"></span> · <span data-field="项目名称"></span></b><span class="ddl-chip ddl-safe" data-field="交付截止"></span></div>
+    <div class="blk"><span class="k">报价</span><span data-field="报价金额"></span></div>
+    <div class="blk"><span class="k">接单</span><span data-field="接单日期"></span></div>
+    <div class="blk"><span class="k">状态</span><span data-field="交付状态"></span></div>
+    <div class="blk"><span class="k">备注</span><span data-field="副业备注"></span></div>
+  </div>
+</template>
+<template id="tpl-topic">
+  <div class="hl-row">
+    <span class="chip" data-field="发布平台"></span>
+    <div class="txt"><div data-field="选题标题"></div><div class="d"><span data-field="内容方向"></span> · <span data-field="发布状态"></span> · <span data-field="发布日期"></span></div><div class="d" data-field="数据表现"></div><div class="d" data-field="选题备注"></div></div>
+  </div>
+</template>
+<template id="tpl-hot">
+  <div class="hl-row">
+    <span class="chip" data-field="热点日期"></span>
+    <div class="txt"><div data-field="热点内容"></div><div class="d" data-field="热点备注"></div></div>
+  </div>
+</template>
+<template id="tpl-wt">
+  <div class="hl-row">
+    <span class="chip" data-field="称重日期"></span>
+    <div class="txt"><div data-field="体重数值"></div><div class="d" data-field="体重备注"></div></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  "use strict";
+  /* ========== 数据表标识（资料库建表结果，硬编码） ========== */
+  var LIT = {
+    jobs:    "dcCgKwyr3Fq6Y8W3H2yxUW",
+    schools: "S8tFT5nVUikNO9wqLgNT7b",
+    finance: "wOMTQ2cv0ywtVeXW4bXuKK",
+    tasks:   "6n9YGw6bLP2x4rNvpFvAg9",
+    meetings:"NNNpmloDXiBiMLkU27kA9x",
+    health:  "JVXASvaOgco12qj500mR2w",
+    weight:  "OSUt0Is4OZwRunPVRaRC8N",
+    mood:    "Id89P9uP4329sNtqLUoq8c",
+    orders:  "nIEKs25nb9VcpNZJhZfG6x",
+    topics:  "a4sC8XBz7SkqlEUHmTyWyU",
+    hotspots:"jYKOerTYLrrZN84LOB4eWF",
+    timeline:"l0K2RMRLdmC2pIdQdDpryX",
+    diary:"ekisybdHKOfrAFqfWzl1TP"
+  };
+  var DATABASE_ID = LIT.jobs; /* 主表：岗位投递 */
+  var LS_PREFIX = "wb_hb_dash_";
+  /* Ark 调用已移到云端函数，前端不持有 API Key。 */
+  var STATUS_ORDER = ["待投递","已投递","面试中","已回复","Offer","暂不合适"];
+  var STATUS_NEXT = {"待投递":"已投递","已投递":"面试中","面试中":"已回复","已回复":"Offer"};
+  var QUOTES = [
+    "一步一步来，方向对就不怕路远。",
+    "投出去的每一份简历，都是未来的可能性。",
+    "作品集是你的另一张脸，值得慢慢打磨。",
+    "攒钱这件事，赢在坚持，不在天赋。",
+    "牙套的日子会过去，笑容会留下来。",
+    "深圳 or 香港，都是很好的下一步。"
+  ];
+
+  /* ========== 状态 ========== */
+  var state = {
+    opts: {},   // 字段名 -> [{id,text}]
+    jobs: [], schools: [], finance: [], tasks: [], meetings: [], health: [], weight: [], mood: [],
+    calY: 0, calM: 0,
+    moodY: 0, moodM: 0,
+    selDate: "",
+    selMoodDate: "",
+    goal: 0,
+    quoteIdx: 0,
+    offline: false,
+    aiMsgs: []  // {role:"user"/"assistant", content}
+  };
+
+  /* ========== 工具 ========== */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  function fmtY(y,m,d){ return y+"-"+pad2(m+1)+"-"+pad2(d); }
+  function todayStr(){ var d=new Date(); return fmtY(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function curMonthStr(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1); }
+  function dbDate(s){ if(!s) return ""; return String(s).substring(0,10); }
+  function diffDays(a,b){ return Math.round((Date.UTC(+b.split("-")[0],+b.split("-")[1]-1,+b.split("-")[2])-Date.UTC(+a.split("-")[0],+a.split("-")[1]-1,+a.split("-")[2]))/86400000); }
+  function fmtMoney(n){ return "¥" + (Math.round(n*100)/100).toLocaleString("zh-CN"); }
+  function markDb(el, dbId){ el.setAttribute("data-sp-bindable","database"); el.setAttribute("data-sp-database-id", dbId); return el; }
+  function setTxt(el, dbId, v){ markDb(el, dbId); el.textContent = (v==null||v==="")?"—":String(v); }
+
+  /* ========== 独立数据层：IndexedDB 本地优先 + 腾讯云开发 API（可选） ========== */
+  var TABLE_KEYS = ["jobs","schools","finance","tasks","meetings","health","weight","mood","orders","topics","hotspots","timeline","diary"];
+  var TABLE_LABELS = {jobs:"求职",schools:"留学",finance:"攒钱",tasks:"任务",meetings:"会议",health:"健康",weight:"体重",mood:"心情",orders:"副业接单",topics:"选题",hotspots:"热点",timeline:"时间线",diary:"日记"};
+  var SELECT_OPTIONS = {
+    "投递渠道":[{id:"2kmfx4nzcqwvdfzu",text:"Boss直聘"},{id:"3jjvqve359qune5u",text:"领英"},{id:"mgbngstod4is6nr6",text:"官网"},{id:"5q14pykaizpltciz",text:"内推"},{id:"05nhhqw0p0nik1nl",text:"其他"}],
+    "岗位状态":[{id:"r08pygc0smhwkus2",text:"待投递"},{id:"le0ivgabsg6t6xpg",text:"已投递"},{id:"jdld5qrlvuyw0964",text:"面试中"},{id:"7kcq3m6857yqv6m6",text:"已回复"},{id:"r8x0mchcgodfo4pe",text:"Offer"},{id:"6pc2pw9pw7gmw3en",text:"暂不合适"}],
+    "申请进度":[{id:"o5hqa6d3ssmu9rcq",text:"准备中"},{id:"9wfasumtqtz9mo77",text:"已递交"},{id:"gyydphp3c2j92pti",text:"面试"},{id:"drsl0kbpjqadi3ea",text:"出结果"}],
+    "优先级":[{id:"ydimncujmr1h3dum",text:"高"},{id:"jpihqgp3y9l9qzb8",text:"中"},{id:"koycomlatawkvs6x",text:"低"}],
+    "健康类型":[{id:"3lytll2v6yf0ggk2",text:"牙齿矫正"},{id:"y13ns0ab6vt23s0v",text:"眼睛检查"},{id:"ovhlsgnnmj2gvgkp",text:"其他"}],
+    "日记心情":[{id:"ztduqfvzoddq5f5g",text:"😊 开心"},{id:"s6s836ke5suy23lp",text:"😐 平静"},{id:"ij2898qnhsvuf1c0",text:"😪 疲惫"},{id:"ixwmmcuah1iogg3d",text:"😰 焦虑"},{id:"5hpvsp8rut3rf347",text:"😢 难过"}],
+    "心情状态":[{id:"bawdzfw08kfs2bzp",text:"😊 开心"},{id:"2stekfedrrwqqlsk",text:"😐 平静"},{id:"vfwt0s5j4180u9va",text:"😪 疲惫"},{id:"ihkolkdey6ksbo5k",text:"😰 焦虑"},{id:"naqxn9du2mdwd3x9",text:"😢 难过"}],
+    "交付状态":[{id:"66hfdmdzld8dhm1m",text:"洽谈中"},{id:"awtdqwfreis1aey5",text:"制作中"},{id:"vxkts0tfuon236ck",text:"已交付"},{id:"mcpp5xzsoun6gjmj",text:"已收款"},{id:"0n33xk1e4r11uinr",text:"已取消"}],
+    "发布平台":[{id:"vfuji4x8khjqnyzs",text:"小红书"},{id:"0c8zmjyahmoq8zxh",text:"B站"},{id:"bi51hls0tqhz4htl",text:"公众号"},{id:"rwxry4yn9gupjnpi",text:"抖音"},{id:"bts0xhjinco0esdw",text:"其他"}],
+    "内容方向":[{id:"wvaodv7c1w9tsos5",text:"雅思"},{id:"o9d31jk1yfpr0v1d",text:"港硕"},{id:"32yw79uqv9mh7mg9",text:"插画"},{id:"xjrvga3exfalbid8",text:"其他"}],
+    "发布状态":[{id:"orkhcavsag1yksi5",text:"灵感"},{id:"1tvjiy5d6224edyp",text:"创作中"},{id:"24orq7se49peushg",text:"已发布"},{id:"j3wxmop9kl0oz2x1",text:"已放弃"}],
+    "事项类型":[{id:"bv27yq0yrmufpy8v",text:"硬性DDL"},{id:"9hy21w4nyahir0tp",text:"软性目标"}]
+  };
+  function uid(){ return "r_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10); }
+  function cloneObj(o){ return JSON.parse(JSON.stringify(o)); }
+  function staticSelectText(field, v){
+    if(v===null || v===undefined) return "";
+    var s = String(v);
+    var opts = SELECT_OPTIONS[field] || [];
+    for(var i=0;i<opts.length;i++){ if(opts[i].id===s || opts[i].text===s) return opts[i].text; }
+    return s;
+  }
+  function normDate(v){
+    if(v===null || v===undefined) return "";
+    if(typeof v === "object"){ if(v.date!==undefined) return normDate(v.date); if(v.$date!==undefined) return normDate(v.$date); return ""; }
+    if(typeof v === "number"){ var d=new Date(v); if(!isNaN(d.getTime())) return fmtY(d.getFullYear(), d.getMonth(), d.getDate()); return String(v); }
+    var s=String(v);
+    var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(m){ return m[1]+"-"+pad2(+m[2])+"-"+pad2(+m[3]); }
+    return s;
+  }
+  function normUrl(v){
+    if(!v) return "";
+    if(typeof v === "object"){
+      if(v.url) return normUrl(v.url);
+      if(v.link){ var l=String(v.link); if(l && l.indexOf("http")!==0) l="https://"+l; return {text:String(v.text||"官网"), link:l}; }
+      if(v.text) return normUrl(v.text);
+      return "";
+    }
+    var s=String(v).trim(); if(!s) return "";
+    if(s.indexOf("http")!==0) s="https://"+s;
+    return {text:"官网", link:s};
+  }
+  function normField(field, value){
+    if(value===undefined || value===null) return "";
+    if(typeof value === "object" && !Array.isArray(value)){
+      if(value.select!==undefined) return staticSelectText(field, value.select);
+      if(value.date!==undefined) return normDate(value.date);
+      if(value.number!==undefined) return Number(value.number)||0;
+      if(value.checkbox!==undefined) return !!value.checkbox;
+      if(value.url!==undefined) return normUrl(value.url);
+      if(value.text!==undefined){
+        var tv=value.text;
+        if(tv && typeof tv==="object") return tv.link || tv.text || "";
+        if(field==="官网链接") return normUrl(tv);
+        return String(tv);
+      }
+      if(value.link!==undefined) return normUrl(value);
+    }
+    if(SELECT_OPTIONS[field]) return staticSelectText(field, value);
+    if(field==="官网链接") return normUrl(value);
+    if(/日期$/.test(field) || field==="交付截止") return normDate(value);
+    return value;
+  }
+  function normalizeFields(raw){
+    var out={};
+    if(!raw || typeof raw!=="object") return out;
+    if(raw.properties && typeof raw.properties==="object") raw=raw.properties;
+    Object.keys(raw).forEach(function(k){
+      if(k==="_id"||k==="_updatedAt"||k==="_deleted"||k==="id") return;
+      out[k]=normField(k, raw[k]);
+    });
+    return out;
+  }
+  function normRecord(raw){
+    if(!raw || typeof raw!=="object") return null;
+    var meta=raw;
+    if(raw.properties && typeof raw.properties==="object") raw=raw.properties;
+    var rec=normalizeFields(raw);
+    rec._id=String(meta._id || meta.id || (raw && raw._id) || uid());
+    rec._updatedAt=Number(meta._updatedAt || meta.updatedAt || (raw && raw._updatedAt) || 0);
+    return rec;
+  }
+
+  var Store = (function(){
+    var DB_NAME="banban_workbench_v1", dbp=null, apiBase="", token="", model="", cloudError="";
+    function loadCfg(){
+      try{
+        apiBase=String(localStorage.getItem(LS_PREFIX+"api_base")||"").replace(/\/+$/,"");
+        token=String(localStorage.getItem(LS_PREFIX+"api_token")||"");
+        model=String(localStorage.getItem(LS_PREFIX+"ai_model")||"");
+      }catch(_e){}
+    }
+    function open(){
+      if(dbp) return dbp;
+      dbp=new Promise(function(resolve,reject){
+        if(!window.indexedDB){ reject(new Error("当前浏览器不支持离线数据库")); return; }
+        var req=window.indexedDB.open(DB_NAME,1);
+        req.onupgradeneeded=function(){
+          var d=req.result;
+          TABLE_KEYS.forEach(function(k){ if(!d.objectStoreNames.contains(k)) d.createObjectStore(k,{keyPath:"_id"}); });
+          if(!d.objectStoreNames.contains("reviews")) d.createObjectStore("reviews",{keyPath:"key"});
+          if(!d.objectStoreNames.contains("outbox")) d.createObjectStore("outbox",{keyPath:"id",autoIncrement:true});
+        };
+        req.onsuccess=function(){ resolve(req.result); };
+        req.onerror=function(){ reject(req.error||new Error("打开本地数据库失败")); };
+      });
+      return dbp;
+    }
+    function tx(name, mode, work){
+      return open().then(function(d){
+        return new Promise(function(resolve,reject){
+          var t=d.transaction(name,mode), s=t.objectStore(name);
+          try{ work(s); }catch(e){ reject(e); return; }
+          t.oncomplete=function(){ resolve(true); };
+          t.onerror=function(){ reject(t.error||new Error("本地数据库操作失败")); };
+          t.onabort=function(){ reject(t.error||new Error("本地数据库操作中止")); };
+        });
+      });
+    }
+    function reqResult(req){ return new Promise(function(resolve,reject){ req.onsuccess=function(){ resolve(req.result); }; req.onerror=function(){ reject(req.error); }; }); }
+    function getAll(name){ return open().then(function(d){ return reqResult(d.transaction(name,"readonly").objectStore(name).getAll()); }); }
+    function getOne(name,id){ return open().then(function(d){ return reqResult(d.transaction(name,"readonly").objectStore(name).get(id)); }); }
+    function putOne(name,row){ return tx(name,"readwrite",function(s){ s.put(row); }); }
+    function putMany(name,rows){ return tx(name,"readwrite",function(s){ rows.forEach(function(r){ s.put(r); }); }); }
+    function delOne(name,id){ return tx(name,"readwrite",function(s){ s.delete(id); }); }
+    function clearStore(name){ return tx(name,"readwrite",function(s){ s.clear(); }); }
+    function addOutbox(op){
+      return open().then(function(d){
+        return new Promise(function(resolve,reject){
+          var t=d.transaction("outbox","readwrite"), s=t.objectStore("outbox"), r=s.add(op);
+          r.onsuccess=function(){ resolve(r.result); };
+          r.onerror=function(){ reject(r.error); };
+        });
+      });
+    }
+    function request(action, payload, auth){
+      if(!apiBase) return Promise.reject(new Error("未配置云端 API 地址"));
+      var body={action:action};
+      Object.keys(payload||{}).forEach(function(k){ body[k]=payload[k]; });
+      var headers={"Content-Type":"application/json"};
+      if(auth){ if(!token) return Promise.reject(new Error("云端尚未登录，请在设置里连接")); headers["Authorization"]="Bearer "+token; }
+      return fetch(apiBase,{method:"POST",headers:headers,body:JSON.stringify(body)}).then(function(r){
+        return r.text().then(function(txt){
+          var data={};
+          try{ data=txt?JSON.parse(txt):{}; }catch(_e){ data={error:txt||("HTTP "+r.status)}; }
+          if(data && typeof data.body==="string"){
+            try{ var inner=JSON.parse(data.body); if(inner && typeof inner==="object") data=inner; }catch(_e2){}
+          }
+          if(!r.ok){ if(r.status===401){ cloudError="云端登录已失效"; } throw new Error((data&&data.error)||("请求失败 "+r.status)); }
+          if(data&&data.error){ if(/401|登录/.test(String(data.error))) cloudError="云端登录已失效"; throw new Error(data.error); }
+          return data;
+        });
+      });
+    }
+    function pushOutbox(){
+      if(!apiBase || !token) return Promise.resolve({pushed:0});
+      return getAll("outbox").then(function(ops){
+        if(!ops.length) return {pushed:0};
+        var muts=ops.map(function(o){
+          var m={table:o.table, action:o.action, updatedAt:o.updatedAt||Date.now()};
+          if(o.action==="delete") m.id=o.id; else m.record=o.record;
+          return m;
+        });
+        return request("sync",{mutations:muts},true).then(function(res){
+          return Promise.all(ops.map(function(o){ return delOne("outbox",o.id); })).then(function(){ return res; });
+        });
+      });
+    }
+    function syncWithRemote(){
+      loadCfg(); cloudError="";
+      if(!apiBase) return Promise.resolve({mode:"local"});
+      if(!token) return Promise.resolve({mode:"noauth"});
+      return pushOutbox().then(function(){ return request("pull",{},true); }).then(function(res){
+        var tables=(res&&res.tables)||{};
+        var chain=Promise.resolve();
+        TABLE_KEYS.forEach(function(k){
+          chain=chain.then(function(){
+            var rows=(tables[k]||[]).filter(function(r){ return r && !r._deleted; }).map(normRecord).filter(Boolean);
+            return clearStore(k).then(function(){ return rows.length?putMany(k,rows):null; });
+          });
+        });
+        return chain.then(function(){ return {mode:"cloud", count:Object.keys(tables).length}; });
+      }).catch(function(e){
+        cloudError=e&&e.message?e.message:"云端同步失败";
+        throw e;
+      });
+    }
+    function init(){ loadCfg(); return open(); }
+    function afterLocalWrite(){
+      if(apiBase&&token){
+        pushOutbox().then(function(){ setSync("已同步云端", true); androidWidgetTasks(); }, function(){ setSync("待同步", false); androidWidgetTasks(); });
+      } else {
+        androidWidgetTasks();
+      }
+    }
+    function add(table, props){
+      if(TABLE_KEYS.indexOf(table)<0) return Promise.reject(new Error("未知数据表："+table));
+      var rec=normalizeFields(props);
+      rec._id=(props && (props._id||props.id)) || uid();
+      rec._updatedAt=Date.now();
+      return putOne(table,rec).then(function(){
+        return addOutbox({table:table, action:"put", record:rec, updatedAt:rec._updatedAt});
+      }).then(function(){ afterLocalWrite(); return rec; });
+    }
+    function update(table, id, props){
+      return getOne(table,id).then(function(cur){
+        if(!cur) throw new Error("要修改的记录不存在");
+        var patch=normalizeFields(props);
+        Object.keys(patch).forEach(function(k){ cur[k]=patch[k]; });
+        cur._updatedAt=Date.now();
+        return putOne(table,cur).then(function(){
+          return addOutbox({table:table, action:"put", record:cur, updatedAt:cur._updatedAt});
+        }).then(function(){ afterLocalWrite(); return cur; });
+      });
+    }
+    function remove(table, id){
+      return delOne(table,id).then(function(){
+        return addOutbox({table:table, action:"delete", id:id, updatedAt:Date.now()});
+      }).then(function(){ afterLocalWrite(); return true; });
+    }
+    function login(passcode){
+      var base=String(apiBase||"").replace(/\/+$/,"");
+      if(!base) return Promise.reject(new Error("请先填写云端 API 地址"));
+      return fetch(base,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"login", passcode:String(passcode||"")})}).then(function(r){
+        return r.text().then(function(txt){
+          var d={}; try{ d=txt?JSON.parse(txt):{}; }catch(_e){ d={error:txt||"登录失败"}; }
+          if(d && typeof d.body==="string"){ try{ var inner=JSON.parse(d.body); if(inner && typeof inner==="object") d=inner; }catch(_e2){} }
+          if(!r.ok||d.error) throw new Error((d&&d.error)||"登录失败");
+          if(!d.token) throw new Error("云端没有返回登录令牌");
+          token=d.token; cloudError="";
+          try{ localStorage.setItem(LS_PREFIX+"api_token", token); }catch(_e3){}
+          androidWidgetConfig();
+          return d;
+        });
+      });
+    }
+    function ai(messages, opts){
+      opts=opts||{};
+      var payload={messages:messages, temperature:(opts.temperature===undefined?0.4:opts.temperature), max_tokens:(opts.max_tokens||3000)};
+      if(opts.model||model) payload.model=opts.model||model;
+      return request("ai",payload,true).then(function(d){
+        if(d && typeof d.content==="string") return d.content;
+        if(d && d.choices && d.choices[0] && d.choices[0].message) return d.choices[0].message.content;
+        throw new Error("AI 没有返回内容");
+      });
+    }
+    function exportAll(){
+      var chain=Promise.resolve(), out={version:1, exportedAt:new Date().toISOString(), tables:{}, settings:{}};
+      TABLE_KEYS.forEach(function(k){ chain=chain.then(function(){ return getAll(k).then(function(rows){ out.tables[k]=rows; }); }); });
+      return chain.then(function(){
+        try{ out.settings.goal=parseFloat(localStorage.getItem(LS_PREFIX+"goal"))||0; }catch(_e){}
+        try{ out.settings.profile=localStorage.getItem(LS_PREFIX+"profile")||""; }catch(_e2){}
+        return out;
+      });
+    }
+    function importAll(data, replace){
+      var tables=(data&&data.tables)?data.tables:(data||{});
+      var oldIds={}, imported={};
+      var chain=Promise.resolve();
+      TABLE_KEYS.forEach(function(k){
+        chain=chain.then(function(){
+          return getAll(k).then(function(oldRows){
+            oldIds[k]=oldRows.map(function(r){ return String(r._id); });
+            var rows=Array.isArray(tables[k])?tables[k]:[];
+            var now=Date.now();
+            var recs=rows.map(function(raw){
+              var r=normRecord(raw);
+              if(r){ r._updatedAt=now; }
+              return r;
+            }).filter(Boolean);
+            imported[k]=recs;
+            return (replace===false?Promise.resolve():clearStore(k)).then(function(){ return recs.length?putMany(k,recs):null; });
+          });
+        });
+      });
+      return chain.then(function(){
+        if(data&&data.settings){
+          try{ if(data.settings.goal!==undefined) localStorage.setItem(LS_PREFIX+"goal",String(data.settings.goal)); }catch(_e){}
+          try{ if(data.settings.profile!==undefined) localStorage.setItem(LS_PREFIX+"profile",String(data.settings.profile)); }catch(_e2){}
+        }
+        var ops=[], now=Date.now();
+        TABLE_KEYS.forEach(function(k){
+          var newIds={};
+          (imported[k]||[]).forEach(function(r){ newIds[String(r._id)]=true; ops.push({table:k,action:"put",record:r,updatedAt:r._updatedAt}); });
+          if(replace!==false){
+            (oldIds[k]||[]).forEach(function(id){ if(!newIds[id]) ops.push({table:k,action:"delete",id:id,updatedAt:now}); });
+          }
+        });
+        var q=Promise.resolve();
+        ops.forEach(function(op){ q=q.then(function(){ return addOutbox(op); }); });
+        return q;
+      }).then(function(){ if(apiBase&&token){ return pushOutbox(); } return true; });
+    }
+    function getConfig(){ loadCfg(); return {apiBase:apiBase, token:token, model:model, cloudError:cloudError}; }
+    function setConfig(cfg){
+      cfg=cfg||{};
+      if(cfg.apiBase!==undefined){ apiBase=String(cfg.apiBase||"").replace(/\/+$/,""); try{ localStorage.setItem(LS_PREFIX+"api_base",apiBase); }catch(_e){} }
+      if(cfg.model!==undefined){ model=String(cfg.model||""); try{ localStorage.setItem(LS_PREFIX+"ai_model",model); }catch(_e2){} }
+      if(cfg.token!==undefined){ token=String(cfg.token||""); try{ if(token) localStorage.setItem(LS_PREFIX+"api_token",token); else localStorage.removeItem(LS_PREFIX+"api_token"); }catch(_e3){} }
+      androidWidgetConfig();
+    }
+    function statusText(){
+      if(cloudError) return "云端异常";
+      if(apiBase && token) return "已同步云端";
+      if(apiBase && !token) return "待连接云端";
+      return "本地已保存";
+    }
+    function isCloud(){ loadCfg(); return !!(apiBase && token); }
+    function hasApi(){ loadCfg(); return !!apiBase; }
+    function getAllTable(k){ return getAll(k); }
+    function reviewGet(key){ return getOne("reviews",key); }
+    function reviewPut(row){ return putOne("reviews",row); }
+    function reviewAll(){ return getAll("reviews"); }
+    function pushNow(){ loadCfg(); return pushOutbox(); }
+    return {init:init, add:add, update:update, remove:remove, login:login, ai:ai, exportAll:exportAll, importAll:importAll,
+            getConfig:getConfig, setConfig:setConfig, statusText:statusText, isCloud:isCloud, hasApi:hasApi,
+            sync:syncWithRemote, syncWithRemote:syncWithRemote, getAllTable:getAllTable,
+            reviewGet:reviewGet, reviewPut:reviewPut, reviewAll:reviewAll, pushNow:pushNow};
+  })();
+
+  function androidWidgetTasks(){ try{ if(window.AndroidWidget && window.AndroidWidget.notifyTasksChanged){ window.AndroidWidget.notifyTasksChanged(); } }catch(_e){} }
+  function androidWidgetConfig(){ try{ if(window.AndroidWidget && window.AndroidWidget.setCloudConfig){ var c=Store.getConfig(); window.AndroidWidget.setCloudConfig(c.apiBase||"", c.token||"", c.model||""); } }catch(_e){} }
+  function hasSDK(){ return !!(window.indexedDB); }
+  function getDB(){ return null; }
+  function loadSchema(){ state.opts=SELECT_OPTIONS; return Promise.resolve(); }
+  function loadTable(key){
+    return Store.getAllTable(key).then(function(rows){
+      state[key]=(rows||[]).slice().sort(function(a,b){ return (a._updatedAt||0)-(b._updatedAt||0); });
+    }).catch(function(e){ console.error("[store] load failed:", key, e); state[key]=[]; });
+  }
+  function loadAll(){
+    setSync("加载中…", false);
+    return Store.init().then(function(){ androidWidgetConfig(); return loadSchema(); }).then(function(){
+      return Store.syncWithRemote().catch(function(e){ console.warn("[store] sync skipped:", e && e.message); });
+    }).then(function(){
+      var p=Promise.resolve();
+      TABLE_KEYS.forEach(function(k){ p=p.then(function(){ return loadTable(k); }); });
+      return p;
+    });
+  }
+
+  /* ========== 表单输入本地缓存 ========== */
+  var cacheTimers = {};
+  function cacheKey(formId){ return LS_PREFIX + "form_" + formId; }
+  function bindFormCache(form){
+    var formId = form.getAttribute("id"); if(!formId) return;
+    var sensitive = /密码|身份证|secret|token|key/i;
+    form.addEventListener("input", function(e){
+      var el = e.target;
+      if(!el.name || sensitive.test(el.name)) return;
+      clearTimeout(cacheTimers[formId+el.name]);
+      cacheTimers[formId+el.name] = setTimeout(function(){
+        var store = {};
+        try{ store = JSON.parse(localStorage.getItem(cacheKey(formId)) || "{}"); }catch(_e){ store={}; }
+        store[el.name] = el.value;
+        try{ localStorage.setItem(cacheKey(formId), JSON.stringify(store)); }catch(_e2){}
+      }, 300);
+    });
+  }
+  function restoreFormCache(form){
+    var formId = form.getAttribute("id"); if(!formId) return;
+    var store = {};
+    try{ store = JSON.parse(localStorage.getItem(cacheKey(formId)) || "{}"); }catch(_e){ store={}; }
+    Object.keys(store).forEach(function(name){
+      var el = form.querySelector('[name="'+name+'"]');
+      if(el && el.type!=="file"){ el.value = store[name]; }
+    });
+  }
+  function clearFormCache(form){
+    var formId = form.getAttribute("id"); if(!formId) return;
+    try{ localStorage.removeItem(cacheKey(formId)); }catch(_e){}
+  }
+
+  /* ========== 同步状态 ========== */
+  function setSync(text, ok){
+    var t = $("syncText"); if(t){ t.textContent = text; }
+    var b = $("syncBadge"); if(b){ b.classList.toggle("off", ok===false); }
+  }
+
+  /* ========== 渲染层（互不调用，统一 refreshAll 调度） ========== */
+  function finTotals(){
+    var total=0, month=0, cm=curMonthStr();
+    state.finance.forEach(function(r){
+      var inc = +r["收入金额"]||0, exp = +r["支出金额"]||0;
+      total += inc - exp;
+      if(String(r["账单月份"]||"")===cm){ month += inc - exp; }
+    });
+    return { total: total, month: month };
+  }
+  function weekDone(){
+    var today = todayStr(), n = 0;
+    state.tasks.forEach(function(t){
+      if(!t["已完成"]) return;
+      var d = dbDate(t["任务日期"]);
+      if(d && diffDays(d, today) <= 7 && diffDays(d, today) >= 0) n++;
+    });
+    return n;
+  }
+  function nearestDdl(){
+    var today = todayStr(), best = null;
+    state.schools.forEach(function(s){
+      var d = dbDate(s["申请截止日期"]);
+      if(!d) return;
+      var dd = diffDays(today, d);
+      if(dd >= 0 && (best===null || dd<best)) best = dd;
+    });
+    return best;
+  }
+  function moodMap(){
+    var m = {};
+    state.mood.forEach(function(r){
+      var d = dbDate(r["心情日期"]);
+      if(d){ m[d] = r["心情状态"]||""; }
+    });
+    state.diary.forEach(function(d){
+      var dt2 = dbDate(d["日记日期"]);
+      if(dt2 && d["日记心情"]){ m[dt2] = d["日记心情"]; }
+    });
+    return m;
+  }
+
+  function renderBanner(){
+    var d = new Date();
+    var wds = ["日","一","二","三","四","五","六"];
+    $("bannerDate").textContent = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+wds[d.getDay()];
+    var h = d.getHours();
+    var greet = h<6 ? "半半，夜深了，早点休息" : (h<12 ? "半半，早上好" : (h<14 ? "半半，中午好" : (h<18 ? "半半，下午好" : "半半，晚上好")));
+    $("greetLine").textContent = greet;
+    var todo = 0;
+    state.tasks.forEach(function(t){
+      if(t["已完成"]) return;
+      var ds = dbDate(t["任务日期"]);
+      if(!ds) return;
+      if(diffDays(todayStr(), ds) <= 0) todo++;
+    });
+    $("bnTodo").textContent = String(todo);
+    $("bnDone").textContent = String(weekDone());
+    var ddl = nearestDdl();
+    $("bnDdl").textContent = (ddl===null?"—":ddl+"天");
+  }
+
+  function renderStats(){
+    var offerN=0, sentN=0;
+    state.jobs.forEach(function(j){
+      var st = j["岗位状态"]||"";
+      if(st==="Offer") offerN++;
+      if(st==="已投递"||st==="面试中"||st==="已回复") sentN++;
+    });
+    $("stOffer").textContent = String(offerN);
+    $("stSent").textContent = String(sentN);
+    var act = 0; state.schools.forEach(function(s){ if((s["申请进度"]||"")!=="出结果") act++; });
+    $("stSch").textContent = String(act);
+    $("stBal").textContent = fmtMoney(finTotals().total);
+  }
+
+  function buildCalendarGrid(gridEl, y, m, cellFn, selDateVal){
+    var wds = ["日","一","二","三","四","五","六"];
+    var html = "";
+    for(var i=0;i<wds.length;i++){ html += '<div class="cal-wd">'+wds[i]+'</div>'; }
+    var firstDow = new Date(y,m,1).getDay();
+    var daysIn = new Date(y,m+1,0).getDate();
+    var prevDays = new Date(y,m,0).getDate();
+    var cells = [];
+    var j;
+    for(j=firstDow-1;j>=0;j--){ cells.push({d:prevDays-j, dim:true}); }
+    for(j=1;j<=daysIn;j++){ cells.push({d:j, dim:false}); }
+    j=1;
+    while(cells.length%7!==0){ cells.push({d:j, dim:true}); j++; }
+    cells.forEach(function(c){
+      if(c.dim){ html += '<button class="cal-cell dim" disabled>'+c.d+'</button>'; return; }
+      html += cellFn(c.d, selDateVal === fmtY(y,m,c.d));
+    });
+    gridEl.innerHTML = html;
+  }
+
+  function taskRange(t){
+    var s = dbDate(t["任务日期"]);
+    var e = dbDate(t["任务结束日期"]) || s;
+    return { s: s, e: e };
+  }
+  function taskCovers(t, ds){
+    var r = taskRange(t);
+    if(!r.s) return false;
+    return r.s <= ds && ds <= r.e;
+  }
+  function rangeText(t){
+    var r = taskRange(t);
+    if(!r.s) return "";
+    var a = r.s.substring(5).replace("-","月")+"日";
+    if(r.e && r.e !== r.s){ return a + "-" + r.e.substring(5).replace("-","月")+"日"; }
+    return a;
+  }
+
+  function diaryMap(){
+    var m = {};
+    state.diary.forEach(function(d){
+      var dt = dbDate(d["日记日期"]);
+      if(!dt) return;
+      if(!m[dt] || String(d._id) > String(m[dt]._id)) m[dt] = d;
+    });
+    return m;
+  }
+
+  function renderCalendar(){
+    $("calTitle").textContent = state.calY+"年"+(state.calM+1)+"月";
+    var today = todayStr();
+    var mm = moodMap();
+    var dm0 = diaryMap();
+    function snippet(txt){
+      txt = String(txt||"").trim().split("\n")[0];
+      if(!txt) return "";
+      return txt.length>8 ? txt.substring(0,8)+"…" : txt;
+    }
+    buildCalendarGrid($("calGrid"), state.calY, state.calM, function(day, isSel){
+      var ds = fmtY(state.calY, state.calM, day);
+      var cls = "cal-cell";
+      if(ds===today) cls += " today";
+      if(isSel) cls += " sel";
+      if(state.rangeA && state.rangeB && ds>=state.rangeA && ds<=state.rangeB) cls += " inrange";
+      var evts = [];
+      state.tasks.forEach(function(t){
+        if(t["已完成"]) return;
+        if(taskCovers(t, ds)) evts.push(t);
+      });
+      evts.sort(function(a,b){ return String(a["任务日期"]||"")<String(b["任务日期"]||"")?-1:1; });
+      var extra = "";
+      var maxShow = 2;
+      var k;
+      for(k=0;k<evts.length && k<maxShow;k++){
+        var isOver = taskRange(evts[k]).e < today;
+        extra += '<span class="evt'+(isOver?" over":"")+'">'+esc(snippet(evts[k]["任务内容"]))+'</span>';
+      }
+      if(evts.length > maxShow){ extra += '<span class="evt-more">+'+(evts.length-maxShow)+'</span>'; }
+      var dm = dm0[ds];
+      if(dm){ extra += '<span class="evt diary">'+esc(String(dm["日记内容"]||"日记").substring(0,8))+'</span>'; }
+      if(!extra && mm[ds]){ extra = '<span class="mood">'+esc(String(mm[ds]).substring(0,2))+'</span>'; }
+      return '<button class="'+cls+'" data-date="'+ds+'">'+day+extra+'</button>';
+    }, state.selDate);
+  }
+
+  function renderDayTasks(){
+    var box = $("dayList");
+    var ds = state.selDate;
+    $("dayTitle").textContent = (ds===todayStr()?"今天 ":"") + ds.substring(5).replace("-","月")+"日 的任务";
+    var rows = state.tasks.filter(function(t){ return taskCovers(t, ds); });
+    rows.sort(function(a,b){ return (a["已完成"]?1:0)-(b["已完成"]?1:0); });
+    if(!rows.length){ box.innerHTML = '<div class="empty">这一天还没有任务</div>'; return; }
+    var html = "";
+    rows.forEach(function(t){
+      var done = !!t["已完成"];
+      html += '<div class="focus-item"><span class="tag '+(done?"tag-today":"tag-soon")+'">'+(done?"已完成":"待办")+'</span>'
+        + '<div class="txt"><div'+(done?' style="text-decoration:line-through;color:#b0b6ab;"':'')+'>'+esc(t["任务内容"])+'</div>'
+        + '<div class="d">'+esc(rangeText(t))+(t["优先级"]?(" · "+esc(t["优先级"])+"优先级"):"")+'</div></div>'
+        + '<button class="mini-btn '+(done?"btn-ghost":"btn-ok")+'" data-toggle-id="'+esc(t._id)+'">'+(done?"撤销":"完成")+'</button>'
+        + '</div>';
+    });
+    var dm = diaryMap()[ds];
+    html += '<div class="sec-title" style="font-size:14px; margin:14px 0 6px;">这一天的日记</div>';
+    if(dm){
+      html += '<div class="hl-row" data-sp-bindable="database" data-sp-database-id="ekisybdHKOfrAFqfWzl1TP">'
+        + '<span class="chip" style="background:#e8e4f7; color:#6b5fa8;">日记'+(dm["日记心情"]?(" "+esc(String(dm["日记心情"]).substring(0,2))):"")+'</span>'
+        + '<div class="txt"><div>' + esc(String(dm["日记内容"]||"").substring(0,80)) + (String(dm["日记内容"]||"").length>80?"…":"") + '</div>'
+        + (dm["AI点评"] ? '<div class="d" style="color:#6b5fa8;">✦ AI点评：' + esc(String(dm["AI点评"]).substring(0,60)) + (String(dm["AI点评"]).length>60?"…":"") + '</div>' : '')
+        + '</div></div>'
+        + '<div class="form-foot"><span class="sub">完整内容去「日记」页看</span></div>';
+    } else {
+      html += '<div class="form-foot"><span class="sub">这天还没写日记，去「日记」页记录一下吧</span></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderKanban(){
+    var box = $("kanban");
+    var tpl = document.getElementById("tpl-job");
+    var html = "";
+    STATUS_ORDER.forEach(function(st){
+      var cards = state.jobs.filter(function(j){ return (j["岗位状态"]||"待投递")===st; });
+      cards.sort(function(a,b){ return String(b["投递日期"]||"")>String(a["投递日期"]||"")?-1:1; });
+      var inner = "";
+      cards.forEach(function(j){
+        var node = tpl.content.cloneNode(true);
+        var wrap = document.createElement("div");
+        wrap.appendChild(node);
+        var el = wrap.firstElementChild;
+        setTxt(el.querySelector('[data-field="公司"]'), LIT.jobs, j["公司"]);
+        setTxt(el.querySelector('[data-field="岗位名称"]'), LIT.jobs, j["岗位名称"]);
+        setTxt(el.querySelector('[data-field="投递渠道"]'), LIT.jobs, j["投递渠道"]);
+        setTxt(el.querySelector('[data-field="投递日期"]'), LIT.jobs, dbDate(j["投递日期"]));
+        setTxt(el.querySelector('[data-field="岗位状态"]'), LIT.jobs, j["岗位状态"]);
+        setTxt(el.querySelector('[data-field="岗位备注"]'), LIT.jobs, j["岗位备注"]);
+        var next = STATUS_NEXT[st];
+        var ops = '<div class="ops">';
+        if(next){ ops += '<button class="mini-btn btn-ghost" data-adv-id="'+esc(j._id)+'">→ '+esc(next)+'</button>'; }
+        ops += '<button class="mini-btn btn-danger" data-del-job="'+esc(j._id)+'">删除</button></div>';
+        var tmp = document.createElement("div");
+        tmp.innerHTML = el.outerHTML;
+        var cardEl = tmp.firstElementChild;
+        cardEl.insertAdjacentHTML("beforeend", ops);
+        inner += cardEl.outerHTML;
+      });
+      html += '<div class="kb-col"><h3>'+esc(st)+' <span class="cnt">'+cards.length+'</span></h3>' + (inner || '<div class="empty">空</div>') + '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  var QS_MAP = {
+    "香港大学":11, "香港中文大学":32, "香港科技大学":44, "香港理工大学":54,
+    "香港城市大学":63, "香港浸会大学":244, "香港教育大学":530, "岭南大学":705,
+    "英国·利兹大学":86, "英国·卡迪夫大学":186, "英国·贝尔法斯特女王大学":206, "英国·莱斯特大学":300
+  };
+  function qsOf(name){
+    var n = String(name||"");
+    for(var k in QS_MAP){ if(n.indexOf(k)===0) return QS_MAP[k]; }
+    return null;
+  }
+  function renderSchools(){
+    var box = $("schGrid");
+    var tpl = document.getElementById("tpl-sch");
+    var today = todayStr();
+    var rows = state.schools.slice().sort(function(a,b){
+      var qa = qsOf(a["院校名称"]), qb = qsOf(b["院校名称"]);
+      var va = (qa===null)?9999:qa, vb = (qb===null)?9999:qb;
+      if(va!==vb) return va-vb;
+      return String(a["申请截止日期"]||"9999") < String(b["申请截止日期"]||"9999") ? -1 : 1;
+    });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有院校档案，在下方新增吧</div>'; return; }
+    var html = "";
+    rows.forEach(function(s){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="院校名称"]'), LIT.schools, s["院校名称"]);
+      var qsV = qsOf(s["院校名称"]);
+      el.querySelector('[data-field="院校名称"]').insertAdjacentHTML("afterend",
+        '<span class="qs-badge">'+(qsV?("QS "+qsV):"QS 待查")+'</span>');
+      setTxt(el.querySelector('[data-field="专业方向"]'), LIT.schools, s["专业方向"]);
+      var urlEl = el.querySelector('[data-field="官网链接"]');
+      markDb(urlEl, LIT.schools);
+      var u = s["官网链接"];
+      if(u && u.link){ urlEl.innerHTML = '<a href="'+esc(u.link)+'" target="_blank" rel="noopener" style="color:#5f7d59;">官网 ↗</a>'; }
+      else { urlEl.textContent = "—"; }
+      setTxt(el.querySelector('[data-field="雅思要求"]'), LIT.schools, s["雅思要求"]);
+      var dl = dbDate(s["申请截止日期"]);
+      var chip = "";
+      if(dl){
+        var dd = diffDays(today, dl);
+        var cls = dd<0?"ddl-over":(dd<=30?"ddl-warn":"ddl-safe");
+        var txt = dd<0?("已过 "+(-dd)+" 天"):("还有 "+dd+" 天");
+        chip = '<span class="ddl-chip '+cls+'">'+txt+'（'+dl+'）</span>';
+      }
+      var dlEl = el.querySelector('[data-field="申请截止日期"]');
+      markDb(dlEl, LIT.schools); dlEl.innerHTML = chip || "—";
+      setTxt(el.querySelector('[data-field="申请材料清单"]'), LIT.schools, s["申请材料清单"]);
+      setTxt(el.querySelector('[data-field="申请备注"]'), LIT.schools, s["申请备注"]);
+      var opts = state.opts["申请进度"]||[];
+      var selHtml = '<select data-prog-id="'+esc(s._id)+'"><option value="">请选择</option>';
+      opts.forEach(function(o){
+        selHtml += '<option value="'+esc(o.id)+'"'+((s["申请进度"]===o.text)?" selected":"")+'>'+esc(o.text)+'</option>';
+      });
+      selHtml += '</select>';
+      var prEl = el.querySelector('[data-field="申请进度"]');
+      markDb(prEl, LIT.schools); prEl.innerHTML = selHtml;
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var cardEl = tmp.firstElementChild;
+      var matEsc = esc(String(s["申请材料清单"]||""));
+      var urlEsc = esc(String((u && u.link) || ""));
+      cardEl.insertAdjacentHTML("beforeend",
+        '<div class="form-foot"><button class="mini-btn btn-ghost" data-sch-edit="'+esc(s._id)+'" style="min-height:36px;">✏️ 编辑官网 / 截止 / 材料</button>'
+        + '<button class="mini-btn btn-danger" data-del-sch="'+esc(s._id)+'">删除</button></div>'
+        + '<div data-edit-panel="'+esc(s._id)+'" style="display:none; margin-top:8px;">'
+        + '<div class="fg" style="margin-bottom:6px;"><label>官网链接（网址，可自己填）</label><input type="text" data-eurl="'+esc(s._id)+'" value="'+urlEsc+'" placeholder="https://…"></div>'
+        + '<div class="fg" style="margin-bottom:6px;"><label>申请截止日期（查不到的由你填）</label><input type="date" data-edl="'+esc(s._id)+'" value="'+esc(dl||"")+'"></div>'
+        + '<div class="fg" style="margin-bottom:6px;"><label>申请材料清单</label><input type="text" data-emat="'+esc(s._id)+'" value="'+matEsc+'"></div>'
+        + '<div class="form-foot"><button class="mini-btn btn-main" data-sch-save="'+esc(s._id)+'">保存修改</button></div>'
+        + '</div>');
+      html += cardEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderMeetings(){
+    var box = $("mtList");
+    var tpl = document.getElementById("tpl-mt");
+    var rows = state.meetings.slice().sort(function(a,b){ return String(b["会议日期"]||"")>String(a["会议日期"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有会议纪要</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="会议主题"]'), LIT.meetings, r["会议主题"]);
+      setTxt(el.querySelector('[data-field="会议日期"]'), LIT.meetings, dbDate(r["会议日期"]));
+      setTxt(el.querySelector('[data-field="参会人员"]'), LIT.meetings, r["参会人员"]);
+      setTxt(el.querySelector('[data-field="会议要点"]'), LIT.meetings, r["会议要点"]);
+      setTxt(el.querySelector('[data-field="跟进事项"]'), LIT.meetings, r["跟进事项"]);
+      setTxt(el.querySelector('[data-field="会议备注"]'), LIT.meetings, r["会议备注"]);
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var cardEl = tmp.firstElementChild;
+      cardEl.insertAdjacentHTML("beforeend", '<div class="form-foot"><button class="mini-btn btn-danger" data-del-mt="'+esc(r._id)+'">删除</button></div>');
+      html += cardEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderFinance(){
+    var t = finTotals();
+    $("finTotal").textContent = fmtMoney(t.total);
+    $("finMonth").textContent = fmtMoney(t.month);
+    if(state.goal > 0){
+      $("finTargetLab").textContent = fmtMoney(state.goal);
+      var pct = Math.max(0, Math.min(100, Math.round(t.total / state.goal * 100)));
+      $("finBar").style.width = pct + "%";
+      $("finPct").textContent = "距离目标还差 " + fmtMoney(Math.max(0, state.goal - t.total)) + "，已完成 " + pct + "%";
+      if($("goalInput").value === ""){ $("goalInput").value = String(state.goal); }
+    } else {
+      $("finTargetLab").textContent = "未设置";
+      $("finBar").style.width = "0%";
+      $("finPct").textContent = "先设置一个攒钱目标，进度条会告诉你走得多快";
+    }
+    var box = $("finList");
+    var rows = state.finance.slice().sort(function(a,b){ return String(b["账单月份"]||"")>String(a["账单月份"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有月度记录</div>'; return; }
+    var tpl = document.getElementById("tpl-fin");
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="账单月份"]'), LIT.finance, r["账单月份"]);
+      var inEl = el.querySelector('[data-field="收入金额"]');
+      markDb(inEl, LIT.finance); inEl.textContent = fmtMoney(+r["收入金额"]||0);
+      var outEl = el.querySelector('[data-field="支出金额"]');
+      markDb(outEl, LIT.finance); outEl.textContent = "-"+fmtMoney(+r["支出金额"]||0);
+      var bal = (+r["收入金额"]||0) - (+r["支出金额"]||0);
+      var noteEl = el.querySelector('[data-field="财务备注"]');
+      markDb(noteEl, LIT.finance); noteEl.textContent = "结余 " + fmtMoney(bal) + (r["财务备注"]?(" · "+r["财务备注"]):"");
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var rowEl = tmp.firstElementChild;
+      rowEl.insertAdjacentHTML("beforeend", '<button class="mini-btn btn-danger" data-del-fin="'+esc(r._id)+'">删</button>');
+      html += rowEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderWeight(){
+    var rows = state.weight.slice().sort(function(a,b){ return String(a["称重日期"]||"")<String(b["称重日期"]||"")?-1:1; });
+    var latest = rows.length ? rows[rows.length-1] : null;
+    setTxt($("wtLatest"), LIT.weight, latest ? ((+latest["体重数值"]||0)+" kg") : "—");
+    if(rows.length >= 2){
+      var prev = +rows[rows.length-2]["体重数值"]||0;
+      var cur = +rows[rows.length-1]["体重数值"]||0;
+      var d = Math.round((cur-prev)*10)/10;
+      $("wtChange").textContent = (d>0?"+":"") + d + " kg";
+      $("wtChange").style.color = d>0 ? "#d96c5f" : "#5f9e6e";
+    } else { $("wtChange").textContent = "—"; }
+    var chart = $("wtChart");
+    if(rows.length < 2){
+      chart.innerHTML = '<div class="empty">再记录一天就能画出趋势线啦</div>';
+      return;
+    }
+    var vals = rows.map(function(r){ return +r["体重数值"]||0; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = (max-min) || 1;
+    var W=640, H=150, pad=30;
+    var pts = vals.map(function(v,i){
+      var x = pad + i*(W-pad*2)/(vals.length-1);
+      var y = pad + (1-(v-min)/span)*(H-pad*2);
+      return [x,y];
+    });
+    var poly = pts.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ");
+    var dots = pts.map(function(p,i){
+      return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#7d9b76"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-9).toFixed(1)+'" font-size="10" fill="#8a968a" text-anchor="middle">'+vals[i]+'</text>';
+    }).join("");
+    var labels = rows.map(function(r,i){
+      var p = pts[i];
+      return '<text x="'+p[0].toFixed(1)+'" y="'+(H-8)+'" font-size="10" fill="#8a968a" text-anchor="middle">'+dbDate(r["称重日期"]).substring(5)+'</text>';
+    }).join("");
+    chart.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;"><polyline points="'+poly+'" fill="none" stroke="#7d9b76" stroke-width="2.5"/>'+dots+labels+'</svg>';
+  }
+
+  function renderHealth(){
+    var box = $("hlList");
+    var tpl = document.getElementById("tpl-hl");
+    var rows = state.health.slice().sort(function(a,b){ return String(b["记录日期"]||"")>String(a["记录日期"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有复诊 / 检查记录</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="健康类型"]'), LIT.health, r["健康类型"]);
+      setTxt(el.querySelector('[data-field="健康项目"]'), LIT.health, r["健康项目"]);
+      setTxt(el.querySelector('[data-field="记录日期"]'), LIT.health, dbDate(r["记录日期"]));
+      setTxt(el.querySelector('[data-field="反馈说明"]'), LIT.health, r["反馈说明"]);
+      setTxt(el.querySelector('[data-field="健康备注"]'), LIT.health, r["健康备注"]);
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var rowEl = tmp.firstElementChild;
+      rowEl.insertAdjacentHTML("beforeend", '<button class="mini-btn btn-danger" data-del-hl="'+esc(r._id)+'">删</button>');
+      html += rowEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderOrders(){
+    var box = $("orderList");
+    var tpl = document.getElementById("tpl-order");
+    var today = todayStr();
+    var rows = state.orders.slice().sort(function(a,b){ return String(a["交付截止"]||"9999")<String(b["交付截止"]||"9999")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有接单记录</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="客户名称"]'), LIT.orders, r["客户名称"]);
+      setTxt(el.querySelector('[data-field="项目名称"]'), LIT.orders, r["项目名称"]);
+      var dueEl = el.querySelector('[data-field="交付截止"]');
+      markDb(dueEl, LIT.orders);
+      var dd = dbDate(r["交付截止"]);
+      var chip = "";
+      if(dd){
+        var n = diffDays(today, dd);
+        var cls = n<0?"ddl-over":(n<=7?"ddl-warn":"ddl-safe");
+        var txt = n<0?("已超 "+(-n)+" 天"):("还剩 "+n+" 天");
+        chip = '<span class="ddl-chip '+cls+'">'+txt+'（'+dd+'）</span>';
+      }
+      dueEl.innerHTML = chip || "—";
+      var prEl = el.querySelector('[data-field="报价金额"]');
+      markDb(prEl, LIT.orders); prEl.textContent = fmtMoney(+r["报价金额"]||0);
+      setTxt(el.querySelector('[data-field="接单日期"]'), LIT.orders, dbDate(r["接单日期"]));
+      setTxt(el.querySelector('[data-field="副业备注"]'), LIT.orders, r["副业备注"]);
+      var opts = state.opts["交付状态"]||[];
+      var selHtml = '<select data-order-status-id="'+esc(r._id)+'"><option value="">请选择</option>';
+      opts.forEach(function(o){
+        selHtml += '<option value="'+esc(o.id)+'"'+((r["交付状态"]===o.text)?" selected":"")+'>'+esc(o.text)+'</option>';
+      });
+      selHtml += '</select>';
+      var stEl = el.querySelector('[data-field="交付状态"]');
+      markDb(stEl, LIT.orders); stEl.innerHTML = selHtml;
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var cardEl = tmp.firstElementChild;
+      cardEl.insertAdjacentHTML("beforeend", '<div class="form-foot"><button class="mini-btn btn-danger" data-del-order="'+esc(r._id)+'">删除</button></div>');
+      html += cardEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderTopics(){
+    var box = $("topicList");
+    var tpl = document.getElementById("tpl-topic");
+    var rows = state.topics.slice().sort(function(a,b){ return String(b["发布日期"]||"")>String(a["发布日期"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有选题，灵感来的时候随手记一条</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="发布平台"]'), LIT.topics, r["发布平台"]);
+      setTxt(el.querySelector('[data-field="选题标题"]'), LIT.topics, r["选题标题"]);
+      setTxt(el.querySelector('[data-field="内容方向"]'), LIT.topics, r["内容方向"]);
+      setTxt(el.querySelector('[data-field="发布日期"]'), LIT.topics, dbDate(r["发布日期"]));
+      setTxt(el.querySelector('[data-field="数据表现"]'), LIT.topics, r["数据表现"]);
+      setTxt(el.querySelector('[data-field="选题备注"]'), LIT.topics, r["选题备注"]);
+      var opts = state.opts["发布状态"]||[];
+      var selHtml = '<select data-topic-status-id="'+esc(r._id)+'"><option value="">请选择</option>';
+      opts.forEach(function(o){
+        selHtml += '<option value="'+esc(o.id)+'"'+((r["发布状态"]===o.text)?" selected":"")+'>'+esc(o.text)+'</option>';
+      });
+      selHtml += '</select>';
+      var stEl = el.querySelector('[data-field="发布状态"]');
+      markDb(stEl, LIT.topics); stEl.innerHTML = selHtml;
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var rowEl = tmp.firstElementChild;
+      rowEl.insertAdjacentHTML("beforeend", '<button class="mini-btn btn-danger" data-del-topic="'+esc(r._id)+'">删</button>');
+      html += rowEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderHotspots(){
+    var box = $("hotList");
+    var tpl = document.getElementById("tpl-hot");
+    var rows = state.hotspots.slice().sort(function(a,b){ return String(b["热点日期"]||"")>String(a["热点日期"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有热点存档</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var node = tpl.content.cloneNode(true);
+      var wrap = document.createElement("div");
+      wrap.appendChild(node);
+      var el = wrap.firstElementChild;
+      setTxt(el.querySelector('[data-field="热点日期"]'), LIT.hotspots, dbDate(r["热点日期"]));
+      setTxt(el.querySelector('[data-field="热点内容"]'), LIT.hotspots, r["热点内容"]);
+      setTxt(el.querySelector('[data-field="热点备注"]'), LIT.hotspots, r["热点备注"]);
+      var tmp = document.createElement("div");
+      tmp.innerHTML = el.outerHTML;
+      var rowEl = tmp.firstElementChild;
+      rowEl.insertAdjacentHTML("beforeend", '<button class="mini-btn btn-danger" data-del-hot="'+esc(r._id)+'">删</button>');
+      html += rowEl.outerHTML;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderTimeline(){
+    var box = $("tlBody");
+    var rows = state.timeline.slice();
+    rows.sort(function(a,b){ return (+a["排序"]||9999)-(+b["排序"]||9999); });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有里程碑，点下方「＋ 添加里程碑」</div>'; return; }
+    var groups = []; var gidx = {};
+    rows.forEach(function(r){
+      var g = String(r["阶段名称"]||"未分组").trim();
+      if(gidx[g]===undefined){ gidx[g]=groups.length; groups.push({name:g, order:+r["排序"]||9999, items:[]}); }
+      groups[gidx[g]].items.push(r);
+    });
+    groups.sort(function(a,b){ return a.order-b.order; });
+    state.tlGroups = groups;
+    var dbMark = ' data-sp-bindable="database" data-sp-database-id="l0K2RMRLdmC2pIdQdDpryX"';
+    var html = '<div class="tlh">';
+    groups.forEach(function(g, gi){
+      var hasHard = g.items.some(function(i){ return i["事项类型"]==="硬性DDL"; });
+      html += '<div class="tlh-col'+(hasHard?" hard":"")+'" data-stage="'+esc(g.name)+'"'+dbMark+'>'
+        + '<div class="tlh-head"><span class="tlh-dot"></span><span class="tlh-badge">'+esc(g.name)+'</span></div>'
+        + '<div class="tlh-items">';
+      if(!g.items.length){ html += '<div class="tlh-empty">拖卡片到这里</div>'; }
+      g.items.forEach(function(it){
+        var hard = it["事项类型"]==="硬性DDL";
+        html += '<div class="tlh-item'+(hard?" hard":"")+'" data-id="'+esc(it._id)+'" draggable="true"'+dbMark+'>'
+          + '<b>'+esc(it["事项标题"]||"—")+'</b>'
+          + '<span class="tg '+(hard?"hard":"soft")+'">'+esc(it["事项类型"]||"软性目标")+'</span>'
+          + (it["事项说明"] ? '<p>'+esc(it["事项说明"])+'</p>' : '')
+          + '<div class="tlh-ops">'
+          + '<button class="mini-btn btn-ghost" data-tl-left="'+esc(it._id)+'" title="移到上一阶段">‹ 左移</button>'
+          + '<button class="mini-btn btn-ghost" data-tl-right="'+esc(it._id)+'" title="移到下一阶段">右移 ›</button>'
+          + '<button class="mini-btn btn-ghost" data-edit-tl="'+esc(it._id)+'">改</button>'
+          + '<button class="mini-btn btn-danger" data-del-tl="'+esc(it._id)+'">删</button>'
+          + '</div></div>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  var dragTlId = null;
+  function moveTlItemTo(id, stage){
+    var row = null;
+    state.timeline.forEach(function(r){ if(r._id===id) row=r; });
+    if(!row) return;
+    if(String(row["阶段名称"]||"").trim()===stage) return;
+    updateRecord("timeline", id, {"阶段名称": {text: stage}});
+  }
+  function moveTlItemBy(id, dir){
+    var gs = state.tlGroups || [];
+    var row = null;
+    state.timeline.forEach(function(r){ if(r._id===id) row=r; });
+    if(!row || !gs.length) return;
+    var cur = String(row["阶段名称"]||"").trim();
+    var gi = -1;
+    gs.forEach(function(g,i){ if(g.name===cur) gi=i; });
+    var ni = gi + dir;
+    if(ni < 0 || ni >= gs.length) return;
+    moveTlItemTo(id, gs[ni].name);
+  }
+  document.addEventListener("dragstart", function(e){
+    var t = e.target;
+    if(!(t && t.closest)) return;
+    var it = t.closest(".tlh-item");
+    if(it){ dragTlId = it.getAttribute("data-id"); it.classList.add("dragging"); }
+  });
+  document.addEventListener("dragend", function(e){
+    dragTlId = null;
+    var cols = document.querySelectorAll(".tlh-col.dragover");
+    Array.prototype.forEach.call(cols, function(c){ c.classList.remove("dragover"); });
+    var items = document.querySelectorAll(".tlh-item.dragging");
+    Array.prototype.forEach.call(items, function(c){ c.classList.remove("dragging"); });
+  });
+  document.addEventListener("dragover", function(e){
+    var t = e.target;
+    if(!(t && t.closest)) return;
+    var col = t.closest(".tlh-col");
+    if(col && dragTlId){
+      e.preventDefault();
+      var cols = document.querySelectorAll(".tlh-col");
+      Array.prototype.forEach.call(cols, function(c){ c.classList.toggle("dragover", c===col); });
+    }
+  });
+  document.addEventListener("drop", function(e){
+    var t = e.target;
+    if(!(t && t.closest)) return;
+    var col = t.closest(".tlh-col");
+    if(col && dragTlId){
+      e.preventDefault();
+      moveTlItemTo(dragTlId, col.getAttribute("data-stage"));
+      dragTlId = null;
+    }
+  });
+
+  function renderDiary(){
+    var box = $("diaryList");
+    var rows = state.diary.slice().sort(function(a,b){ return String(b["日记日期"]||"")>String(a["日记日期"]||"")?-1:1; });
+    if(!rows.length){ box.innerHTML = '<div class="empty">还没有日记，写下第一篇吧</div>'; return; }
+    var html = "";
+    rows.forEach(function(r){
+      var d = dbDate(r["日记日期"]);
+      html += '<div class="hl-row" data-sp-bindable="database" data-sp-database-id="ekisybdHKOfrAFqfWzl1TP">'
+        + '<span class="chip" style="background:#e8e4f7; color:#6b5fa8;">'+esc((r["日记心情"]?String(r["日记心情"]).substring(0,2)+" ":"")+esc(d||"—"))+'</span>'
+        + '<div class="txt"><div>'+esc(r["日记内容"]||"")+'</div>'
+        + (r["AI点评"] ? '<div class="d" style="color:#6b5fa8;">✦ AI点评：'+esc(r["AI点评"])+'</div>' : '')
+        + '<div class="d">'+esc(r["日记备注"]||"")+'</div></div>'
+        + '<button class="mini-btn btn-danger" data-del-diary="'+esc(r._id)+'">删</button>'
+        + '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderCompanion(){
+    $("compQuote").textContent = QUOTES[state.quoteIdx % QUOTES.length];
+  }
+
+  /* 统一刷新入口 */
+  function refreshAll(){
+    renderBanner();
+    renderStats();
+    renderCalendar();
+    renderDayTasks();
+    renderKanban();
+    renderSchools();
+    renderMeetings();
+    renderFinance();
+    renderWeight();
+    renderHealth();
+    renderOrders();
+    renderTopics();
+    renderHotspots();
+    renderTimeline();
+    renderDiary();
+    renderCompanion();
+  }
+
+  /* ========== 动作层 ========== */
+  function optIdByName(field, text){
+    var list = state.opts[field]||[];
+    for(var i=0;i<list.length;i++){ if(list[i].text===text) return list[i].id; }
+    return text || "";
+  }
+  function optionTextById(field, id){
+    var list = state.opts[field]||[];
+    for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i].text; }
+    return "";
+  }
+  function reloadAndRefresh(key){
+    setSync("保存中…", false);
+    return loadTable(key).then(function(){
+      var txt=Store.statusText();
+      setSync(txt, txt.indexOf("异常")<0);
+      refreshAll();
+      return true;
+    });
+  }
+
+  function addRecord(key, props, okMsg){
+    if(!hasSDK()){ alert("当前浏览器不支持离线存储"); return Promise.resolve(false); }
+    return Store.add(key, props).then(function(){
+      return reloadAndRefresh(key).then(function(){ if(okMsg) alert(okMsg); return true; });
+    }).catch(function(e){
+      console.error("[store] add failed:", key, e);
+      setSync("保存失败", false);
+      alert("保存失败："+(e&&e.message?e.message:"未知错误"));
+      return false;
+    });
+  }
+  function updateRecord(key, recordId, props){
+    if(!hasSDK()){ return Promise.resolve(false); }
+    return Store.update(key, recordId, props).then(function(){ return reloadAndRefresh(key); })
+      .catch(function(e){ console.error("[store] update failed:", key, e); setSync("更新失败", false); alert("更新失败："+(e&&e.message?e.message:"未知错误")); return false; });
+  }
+  function deleteRecord(key, recordId){
+    if(!hasSDK()){ return Promise.resolve(false); }
+    return Store.remove(key, recordId).then(function(){ return reloadAndRefresh(key); })
+      .catch(function(e){ console.error("[store] delete failed:", key, e); setSync("删除失败", false); alert("删除失败："+(e&&e.message?e.message:"未知错误")); return false; });
+  }
+
+  /* ========== AI 助手（经云端代理，前端不保存密钥） ========== */
+  function aiCfg(){
+    var cfg=Store.getConfig();
+    return {apiBase:cfg.apiBase, token:cfg.token, model:cfg.model, key:""};
+  }
+
+  function aiMsgRender(){
+    var box = $("aiMsgs");
+    var html = "";
+    state.aiMsgs.forEach(function(m){
+      html += '<div class="msg '+(m.role==="user"?"user":"bot")+'">'+esc(m.content)+'</div>';
+    });
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+  function aiPush(role, content){ state.aiMsgs.push({role:role, content:content}); aiMsgRender(); }
+
+  function buildSnapshot(){
+    var offer=0, sent=0, todo=0, over=0;
+    state.jobs.forEach(function(j){
+      var st=j["岗位状态"]||"";
+      if(st==="Offer") offer++;
+      if(st==="已投递"||st==="面试中"||st==="已回复") sent++;
+    });
+    var today = todayStr();
+    state.tasks.forEach(function(t){
+      var d = dbDate(t["任务日期"]);
+      if(!t["已完成"] && d && diffDays(today,d)<=0){ d===today?todo++:over++; }
+    });
+    var t2 = finTotals();
+    var ddl = nearestDdl();
+    var sch = state.schools.map(function(s){ return (s["院校名称"]||"")+":"+(s["申请进度"]||"未知"); }).join("；") || "无";
+    var wt = state.weight.length ? (state.weight[state.weight.length-1]["体重数值"]+"kg") : "未记录";
+    var tlGs=[]; var tlGi={};
+    state.timeline.forEach(function(r){
+      var g=String(r["阶段名称"]||"未分组").trim();
+      if(tlGi[g]===undefined){ tlGi[g]=tlGs.length; tlGs.push({name:g, order:+r["排序"]||9999, items:[]}); }
+      tlGs[tlGi[g]].items.push((r["事项标题"]||"")+"("+(r["事项类型"]||"软性目标")+")");
+    });
+    tlGs.sort(function(a,b){ return a.order-b.order; });
+    var tlTxt = tlGs.map(function(g){ return g.name+"："+g.items.join("、"); }).join("；");
+    var ordersOn = 0, topicsWip = 0;
+    state.orders.forEach(function(o){
+      var st = o["交付状态"]||"";
+      if(st==="洽谈中"||st==="制作中") ordersOn++;
+    });
+    state.topics.forEach(function(t){ if((t["发布状态"]||"")==="创作中") topicsWip++; });
+    var lastDiary = "";
+    var dmax = "";
+    state.diary.forEach(function(d){
+      var dd = dbDate(d["日记日期"]);
+      if(dd && dd > dmax){ dmax = dd; lastDiary = dd + "的日记：" + String(d["日记内容"]||"").substring(0,50); }
+    });
+    return "今日待办"+todo+"项，逾期"+over+"项；岗位：已投/面试中/回复共"+sent+"，Offer "+offer+"；累计结余"+fmtMoney(t2.total)+"；副业：进行中接单"+ordersOn+"单，创作中选题"+topicsWip+"篇；港校：" 
+      + sch + (ddl===null?"":("，最近截止还有"+ddl+"天")) + "；最近体重"+wt+"；决策时间线："+tlTxt+(lastDiary?("；最近"+lastDiary):"")+"。";
+  }
+  var AI_PROTOCOL = "\n\n【修改工作台能力】你可以直接帮用户往工作台里新增数据（只能新增，不能删除或修改已有数据）。当用户要求你添加任务/安排/选题/里程碑等，或明确说「直接帮我改好」时，在回复末尾输出一个 JSON 指令块（用 ```json 和 ``` 包裹）：{\"commands\":[...],\"reply\":\"给用户看的说明\"}。可用 action：" +
+    "\n- add_task：{\"action\":\"add_task\",\"内容\":\"...\",\"日期\":\"YYYY-MM-DD 可空\",\"优先级\":\"高|中|低 可空\"}" +
+    "\n- add_timeline：{\"action\":\"add_timeline\",\"阶段\":\"如 1月\",\"标题\":\"...\",\"类型\":\"硬性DDL|软性目标\",\"说明\":\"可空\",\"顺序\":数字可空}" +
+    "\n- add_topic：{\"action\":\"add_topic\",\"标题\":\"...\",\"平台\":\"小红书|B站|公众号|抖音|其他\",\"方向\":\"雅思|港硕|插画|其他\",\"状态\":\"灵感|创作中|已发布|已放弃\"}" +
+    "\n- add_order：{\"action\":\"add_order\",\"客户\":\"...\",\"项目\":\"...\",\"报价\":数字,\"接单日期\":\"可空\",\"交付截止\":\"可空\",\"状态\":\"洽谈中|制作中|已交付|已收款|已取消\",\"备注\":\"可空\"}" +
+    "\n- add_hotspot：{\"action\":\"add_hotspot\",\"内容\":\"...\",\"日期\":\"可空\"}" +
+    "\n- add_school：{\"action\":\"add_school\",\"院校\":\"...\",\"专业\":\"...\",\"雅思\":\"可空\",\"截止\":\"可空\",\"材料\":\"可空\",\"进度\":\"准备中|已递交|面试|出结果\"}" +
+    "\n- add_meeting：{\"action\":\"add_meeting\",\"主题\":\"...\",\"日期\":\"可空\",\"参会\":\"可空\",\"要点\":\"可空\",\"跟进\":\"可空\"}" +
+    "\n- add_finance：{\"action\":\"add_finance\",\"月份\":\"YYYY-MM\",\"收入\":数字,\"支出\":数字,\"备注\":\"可空\"}" +
+    "\n- add_health：{\"action\":\"add_health\",\"类型\":\"牙齿矫正|眼睛检查|其他\",\"日期\":\"可空\",\"项目\":\"...\",\"反馈\":\"可空\"}" +
+    "\n- add_weight：{\"action\":\"add_weight\",\"日期\":\"可空\",\"体重\":数字,\"备注\":\"可空\"}" +
+    "\n- add_mood：{\"action\":\"add_mood\",\"日期\":\"可空\",\"心情\":\"😊 开心|😐 平静|😪 疲惫|😰 焦虑|😢 难过\",\"一句话\":\"可空\"}" +
+    "\ncommands 可以放多条。普通闲聊、建议类回复不要输出 JSON。如果是改时间线排布，先给建议和理由，用户说「就这么排」或「直接改好」时再输出 commands。";
+
+  function rangeSnapshot(a, b){
+    var rows = [];
+    state.tasks.forEach(function(t){
+      var r = taskRange(t);
+      if(!r.s) return;
+      if(r.s <= b && (r.e || r.s) >= a){
+        rows.push("- " + (r.s===r.e ? r.s : r.s+"~"+r.e) + (t["已完成"] ? "（已完成）" : "") + " " + (t["任务内容"]||"") + (t["任务备注"] ? "（备注：" + t["任务备注"] + "）" : ""));
+      }
+    });
+    var mm2 = [];
+    state.mood.forEach(function(m){
+      var d = dbDate(m["心情日期"]);
+      if(d && d >= a && d <= b){
+        mm2.push("- " + d + " " + (m["心情状态"]||"") + "：" + (m["心情一句话"]||""));
+      }
+    });
+    return "任务（" + rows.length + " 条）：\n" + (rows.join("\n") || "（无）") + "\n碎碎念/心情日记（" + mm2.length + " 条）：\n" + (mm2.join("\n") || "（无）");
+  }
+  function addRecordRaw(key, props){
+    if(!hasSDK()){ return Promise.resolve(false); }
+    return Store.add(key, props).then(function(){ return key; }).catch(function(e){ console.error("[store] ai add failed:", key, e); return false; });
+  }
+
+  function aiExecOne(c){
+    var a = String((c && c.action) || "");
+    function sv(v){ return String(v===null||v===undefined?"":v).trim(); }
+    function dt(v, fallback){ var d = sv(v); return d || fallback || ""; }
+    if(a === "add_task" && sv(c["内容"])){
+      var p1 = {"任务内容":{text:sv(c["内容"])},"已完成":{checkbox:false}};
+      if(sv(c["日期"])){ p1["任务日期"] = {date:sv(c["日期"])}; }
+      if(sv(c["优先级"])){ p1["优先级"] = {select: optIdByName("优先级", sv(c["优先级"]))}; }
+      if(sv(c["备注"])){ p1["任务备注"] = {text:sv(c["备注"])}; }
+      return addRecordRaw("tasks", p1);
+    }
+    if(a === "add_timeline" && sv(c["标题"])){
+      var p2 = {"阶段名称":{text:sv(c["阶段"])||"未分组"},"事项标题":{text:sv(c["标题"])},"事项说明":{text:sv(c["说明"])}};
+      if(sv(c["类型"])){ p2["事项类型"] = {select: optIdByName("事项类型", sv(c["类型"]))}; }
+      var maxO = 0;
+      state.timeline.forEach(function(r){ if((+r["排序"]||0)>maxO) maxO=+r["排序"]||0; });
+      p2["排序"] = {number: c["顺序"] ? (+c["顺序"]||0) : (maxO+1)};
+      return addRecordRaw("timeline", p2);
+    }
+    if(a === "add_topic" && sv(c["标题"])){
+      var p3 = {"选题标题":{text:sv(c["标题"])},"发布状态":{select: optIdByName("发布状态", sv(c["状态"])||"灵感")},"选题备注":{text:"AI 助手"}};
+      if(sv(c["平台"])){ p3["发布平台"] = {select: optIdByName("发布平台", sv(c["平台"]))}; }
+      if(sv(c["方向"])){ p3["内容方向"] = {select: optIdByName("内容方向", sv(c["方向"]))}; }
+      return addRecordRaw("topics", p3);
+    }
+    if(a === "add_order" && sv(c["客户"])){
+      var p4 = {"客户名称":{text:sv(c["客户"])},"项目名称":{text:sv(c["项目"])},"报价金额":{number:+c["报价"]||0},"副业备注":{text:sv(c["备注"])||"AI 助手"}};
+      if(sv(c["接单日期"])){ p4["接单日期"] = {date:sv(c["接单日期"])}; }
+      if(sv(c["交付截止"])){ p4["交付截止"] = {date:sv(c["交付截止"])}; }
+      if(sv(c["状态"])){ p4["交付状态"] = {select: optIdByName("交付状态", sv(c["状态"]))}; }
+      return addRecordRaw("orders", p4);
+    }
+    if(a === "add_hotspot" && sv(c["内容"])){
+      var p5 = {"热点内容":{text:sv(c["内容"])},"热点日期":{date:dt(c["日期"], todayStr())}};
+      return addRecordRaw("hotspots", p5);
+    }
+    if(a === "add_school" && sv(c["院校"])){
+      var p6 = {"院校名称":{text:sv(c["院校"])},"专业方向":{text:sv(c["专业"])},"雅思要求":{text:sv(c["雅思"])},"申请材料清单":{text:sv(c["材料"])},"申请进度":{select: optIdByName("申请进度", sv(c["进度"])||"准备中")},"申请备注":{text:"AI 助手"}};
+      if(sv(c["截止"])){ p6["申请截止日期"] = {date:sv(c["截止"])}; }
+      return addRecordRaw("schools", p6);
+    }
+    if(a === "add_meeting" && sv(c["主题"])){
+      var p7 = {"会议主题":{text:sv(c["主题"])},"参会人员":{text:sv(c["参会"])},"会议要点":{text:sv(c["要点"])},"跟进事项":{text:sv(c["跟进"])},"会议备注":{text:"AI 助手"}};
+      if(sv(c["日期"])){ p7["会议日期"] = {date:sv(c["日期"])}; }
+      return addRecordRaw("meetings", p7);
+    }
+    if(a === "add_finance" && sv(c["月份"])){
+      var p8 = {"账单月份":{text:sv(c["月份"])},"收入金额":{number:+c["收入"]||0},"支出金额":{number:+c["支出"]||0},"财务备注":{text:sv(c["备注"])||"AI 助手"}};
+      return addRecordRaw("finance", p8);
+    }
+    if(a === "add_health" && sv(c["项目"])){
+      var p9 = {"健康项目":{text:sv(c["项目"])},"反馈说明":{text:sv(c["反馈"])},"健康备注":{text:"AI 助手"},"记录日期":{date:dt(c["日期"], todayStr())}};
+      if(sv(c["类型"])){ p9["健康类型"] = {select: optIdByName("健康类型", sv(c["类型"]))}; }
+      return addRecordRaw("health", p9);
+    }
+    if(a === "add_weight" && +c["体重"]){
+      var p10 = {"体重数值":{number:+c["体重"]},"体重备注":{text:sv(c["备注"])||"AI 助手"},"称重日期":{date:dt(c["日期"], todayStr())}};
+      return addRecordRaw("weight", p10);
+    }
+    if(a === "add_mood" && (sv(c["心情"]) || sv(c["一句话"]))){
+      var p11 = {"日记内容":{text:sv(c["一句话"])},"日记日期":{date:dt(c["日期"], todayStr())},"日记备注":{text:"AI 助手"}};
+      if(sv(c["心情"])){ p11["日记心情"] = {select: optIdByName("日记心情", sv(c["心情"]))}; }
+      return addRecordRaw("diary", p11);
+    }
+    return Promise.resolve(false);
+  }
+  function parseAiCommands(txt){
+    var raw = "";
+    var m = txt.match(/```json\s*([\s\S]*?)```/);
+    if(m){ raw = m[1]; }
+    else {
+      var a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+      if(a>=0 && b>a && txt.indexOf('"commands"')>=0){ raw = txt.substring(a, b+1); }
+    }
+    if(!raw) return null;
+    try{
+      var o = JSON.parse(raw);
+      if(o && o.commands && o.commands.length){ return o; }
+    }catch(_e){}
+    return null;
+  }
+  function execAiCommands(cmds, done){
+    var keys = {};
+    var okN = 0;
+    var chain = Promise.resolve();
+    cmds.forEach(function(c){
+      chain = chain.then(function(){
+        return aiExecOne(c).then(function(k){ if(k){ keys[k]=1; okN++; } }, function(){});
+      });
+    });
+    chain.then(function(){
+      var list = Object.keys(keys);
+      var p = Promise.resolve();
+      list.forEach(function(k){ p = p.then(function(){ return loadTable(k); }); });
+      p.then(function(){
+        setSync("已同步", true);
+        refreshAll();
+        if(done){ done(okN); }
+      });
+    });
+  }
+  function aiHandleReply(txt){
+    var parsed = parseAiCommands(txt);
+    if(!parsed){ return {display: txt}; }
+    return {display: parsed.reply || "好的，已按你的要求更新 ✅", commands: parsed.commands};
+  }
+  function arkChat(userText, sysExtra, opts){
+    var cfg=aiCfg();
+    if(!cfg.apiBase || !cfg.token){
+      return Promise.reject(new Error("请先在「设置与备份」里连接腾讯云开发 API 和访问口令，再使用 AI 功能"));
+    }
+    var sys="你是「半半」个人工作台里的 AI 助手。个人记忆卡："+getProfileText()+"。语气温暖简洁，用简体中文，直接给结论和可执行的清单，不啰嗦。当前工作台数据摘要："+buildSnapshot()+AI_PROTOCOL;
+    if(sysExtra) sys += "\n" + sysExtra;
+    var msgs=[{role:"system",content:sys}];
+    state.aiMsgs.slice(-8).forEach(function(m){
+      if(m.role==="assistant" && m.content==="思考中…") return;
+      msgs.push({role:m.role==="user"?"user":"assistant",content:m.content});
+    });
+    msgs.push({role:"user",content:userText});
+    return Store.ai(msgs, opts||{});
+  }
+
+  function aiTidyMeeting(){
+    var raw = $("rawNotes").value.trim();
+    if(!raw){ alert("先把原始笔记贴进上面的输入框"); return; }
+    var btn = $("aiTidyBtn");
+    btn.disabled = true; btn.textContent = "整理中…";
+    var prompt = "从下面的原始笔记中提取会议信息。只输出一个 JSON 对象，不要输出任何其他文字或代码块标记，格式："
+      + '{"会议主题":"一句话","参会人员":"逗号分隔","会议要点":"每条一行，最多5条","跟进事项":"每条一行，最多5条"}'
+      + "。提取不到的字段给空字符串。\n原始笔记：\n" + raw;
+    arkChat(prompt).then(function(txt){
+      var s = txt.replace(/```json|```/g, "").trim();
+      var a = s.indexOf("{"), b = s.lastIndexOf("}");
+      if(a<0 || b<0){ throw new Error("AI 返回里没找到 JSON"); }
+      var obj = JSON.parse(s.substring(a, b+1));
+      var f = $("mtForm");
+      f.querySelector('[name="mt_topic"]').value = obj["会议主题"] || "";
+      f.querySelector('[name="mt_attendees"]').value = obj["参会人员"] || "";
+      f.querySelector('[name="mt_points"]').value = obj["会议要点"] || "";
+      f.querySelector('[name="mt_followups"]').value = obj["跟进事项"] || "";
+      alert("已按 AI 结果填表，请检查后点「保存纪要」");
+    }).catch(function(e){
+      alert("AI 整理失败：" + (e && e.message ? e.message : "未知错误"));
+    });
+    var done = function(){ btn.disabled = false; btn.textContent = "✦ AI 整理并填表"; };
+    setTimeout(done, 300);
+  }
+  function aiWeekly(){
+    var out = $("aiReviewOut");
+    var btn = $("aiReviewBtn");
+    btn.disabled = true; btn.textContent = "生成中…";
+    out.textContent = "AI 正在读取你的数据并复盘…";
+    var prompt = "请根据上面的工作台数据摘要，用不超过150字给我一段本周复盘：先肯定做得好的，再指出1个最需要补的坑，最后给1个下周最优先的动作。语气温暖但有推动力。";
+    arkChat(prompt).then(function(txt){
+      out.textContent = txt;
+      aiPush("assistant", txt);
+    }).catch(function(e){
+      out.textContent = "生成失败：" + (e && e.message ? e.message : "未知错误");
+    });
+    var done = function(){ btn.disabled = false; btn.textContent = "✦ 生成本周复盘"; };
+    setTimeout(done, 300);
+  }
+
+  /* ========== 导出 Excel ========== */
+  function cellVal(v){
+    if(v===null || v===undefined || v==="") return "";
+    if(typeof v === "boolean") return v ? "是" : "否";
+    if(typeof v === "object"){
+      if(v.link) return v.link;
+      if(v.images && v.images[0]) return v.images[0].imageUrl || "";
+      return JSON.stringify(v);
+    }
+    return String(v);
+  }
+  function exportExcel(){
+    var defs = [
+      {key:"jobs", title:"岗位投递", fields:["公司","岗位名称","投递渠道","投递日期","岗位状态","岗位备注"]},
+      {key:"schools", title:"留学申请", fields:["院校名称","专业方向","官网链接","雅思要求","申请截止日期","申请材料清单","申请进度","申请备注"]},
+      {key:"finance", title:"收支记录", fields:["账单月份","收入金额","支出金额","财务备注"]},
+      {key:"tasks", title:"每日任务", fields:["任务内容","任务日期","任务结束日期","优先级","已完成","任务备注"]},
+      {key:"meetings", title:"会议纪要", fields:["会议日期","会议主题","参会人员","会议要点","跟进事项","会议备注"]},
+      {key:"health", title:"健康记录", fields:["健康类型","记录日期","健康项目","反馈说明","健康备注"]},
+      {key:"weight", title:"体重记录", fields:["称重日期","体重数值","体重备注"]},
+      {key:"mood", title:"心情记录", fields:["心情日期","心情状态","心情一句话"]},
+      {key:"orders", title:"副业接单", fields:["客户名称","项目名称","报价金额","接单日期","交付截止","交付状态","副业备注"]},
+      {key:"topics", title:"自媒体选题", fields:["选题标题","发布平台","内容方向","发布状态","发布日期","数据表现","选题备注"]},
+      {key:"hotspots", title:"热点存档", fields:["热点日期","热点内容","热点备注"]},
+      {key:"timeline", title:"决策时间线", fields:["阶段名称","事项标题","事项类型","事项说明","排序"]},
+      {key:"diary", title:"日记记录", fields:["日记日期","日记内容","AI点评","日记备注"]}
+    ];
+    var html = '<html><head><meta charset="utf-8"></head><body>';
+    html += '<h2>半半工作台备份 ' + todayStr() + '</h2>';
+    defs.forEach(function(d){
+      html += '<h3>' + esc(d.title) + '</h3><table border="1" cellspacing="0"><tr>';
+      d.fields.forEach(function(f){ html += '<th style="background:#e4ecd8;">' + esc(f) + '</th>'; });
+      html += '</tr>';
+      state[d.key].forEach(function(r){
+        html += '<tr>';
+        d.fields.forEach(function(f){
+          var raw = r[f];
+          if(typeof raw === "string" && /日期$/.test(f) && f !== "官网链接"){ raw = dbDate(raw); }
+          html += '<td>' + esc(cellVal(raw)) + '</td>';
+        });
+        html += '</tr>';
+      });
+      html += '</table><br>';
+    });
+    html += '</body></html>';
+    var blob = new Blob(['\ufeff' + html], {type:"application/vnd.ms-excel;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "半半工作台备份_" + todayStr() + ".xls";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+
+  /* ========== 事件绑定 ========== */
+  function switchTab(name){
+    var tabs = document.querySelectorAll("[data-tab]");
+    Array.prototype.forEach.call(tabs, function(b){
+      if(b.getAttribute("data-tab")===name){ b.classList.add("on"); }
+      else { b.classList.remove("on"); }
+    });
+    var panels = document.querySelectorAll(".panel");
+    Array.prototype.forEach.call(panels, function(p){ p.classList.remove("on"); });
+    document.getElementById("panel-"+name).classList.add("on");
+    window.scrollTo(0,0);
+  }
+  function bindEvents(){
+    var tabs = document.querySelectorAll("#sideNav button, #mtabNav button");
+    Array.prototype.forEach.call(tabs, function(btn){
+      btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-tab")); });
+    });
+    $("calPrev").addEventListener("click", function(){
+      state.calM--; if(state.calM<0){ state.calM=11; state.calY--; }
+      refreshAll();
+    });
+    $("calNext").addEventListener("click", function(){
+      state.calM++; if(state.calM>11){ state.calM=0; state.calY++; }
+      refreshAll();
+    });
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if(!(t && t.closest)) return;
+      var el;
+      if((el = t.closest("[data-done-id]"))){
+        updateRecord("tasks", el.getAttribute("data-done-id"), {"已完成": {checkbox:true}});
+        return;
+      }
+      if((el = t.closest("[data-toggle-id]"))){
+        var id = el.getAttribute("data-toggle-id");
+        var row = null;
+        state.tasks.forEach(function(x){ if(x._id===id) row=x; });
+        if(row){ updateRecord("tasks", id, {"已完成": {checkbox: !row["已完成"]}}); }
+        return;
+      }
+      if((el = t.closest("[data-adv-id]"))){
+        var jid = el.getAttribute("data-adv-id");
+        var jr = null;
+        state.jobs.forEach(function(x){ if(x._id===jid) jr=x; });
+        if(jr){
+          var next = STATUS_NEXT[jr["岗位状态"]||"待投递"];
+          if(next){ updateRecord("jobs", jid, {"岗位状态": {select: optIdByName("岗位状态", next)}}); }
+        }
+        return;
+      }
+      if((el = t.closest("[data-del-job]"))){
+        if(confirm("确定删除这条岗位记录吗？")){ deleteRecord("jobs", el.getAttribute("data-del-job")); }
+        return;
+      }
+      if((el = t.closest("[data-del-sch]"))){
+        if(confirm("确定删除这所院校档案吗？")){ deleteRecord("schools", el.getAttribute("data-del-sch")); }
+        return;
+      }
+      if((el = t.closest("[data-sch-edit]"))){
+        var pid = el.getAttribute("data-sch-edit");
+        var pnl = document.querySelector('[data-edit-panel="'+pid+'"]');
+        if(pnl){ pnl.style.display = (pnl.style.display==="none")?"block":"none"; }
+        return;
+      }
+      if((el = t.closest("[data-sch-save]"))){
+        var sid = el.getAttribute("data-sch-save");
+        var pnl2 = document.querySelector('[data-edit-panel="'+sid+'"]');
+        if(pnl2){
+          var uv2 = pnl2.querySelector("[data-eurl]").value.trim();
+          var dv2 = pnl2.querySelector("[data-edl]").value;
+          var mv2 = pnl2.querySelector("[data-emat]").value.trim();
+          var sprops = {};
+          if(uv2){ sprops["官网链接"] = {url:{text:"官网", link:(uv2.indexOf("http")===0?uv2:"https://"+uv2)}}; }
+          if(dv2){ sprops["申请截止日期"] = {date: dv2}; }
+          sprops["申请材料清单"] = {text: mv2};
+          if(Object.keys(sprops).length){ updateRecord("schools", sid, sprops); }
+        }
+        return;
+      }
+      if((el = t.closest("[data-del-mt]"))){
+        if(confirm("确定删除这条会议纪要吗？")){ deleteRecord("meetings", el.getAttribute("data-del-mt")); }
+        return;
+      }
+      if((el = t.closest("[data-del-hl]"))){
+        if(confirm("确定删除这条健康记录吗？")){ deleteRecord("health", el.getAttribute("data-del-hl")); }
+        return;
+      }
+      if((el = t.closest("[data-del-fin]"))){
+        if(confirm("确定删除这条月度记录吗？")){ deleteRecord("finance", el.getAttribute("data-del-fin")); }
+        return;
+      }
+      if((el = t.closest("[data-del-order]"))){
+        if(confirm("确定删除这条接单记录吗？")){ deleteRecord("orders", el.getAttribute("data-del-order")); }
+        return;
+      }
+      if((el = t.closest("[data-del-topic]"))){
+        if(confirm("确定删除这条选题吗？")){ deleteRecord("topics", el.getAttribute("data-del-topic")); }
+        return;
+      }
+      if((el = t.closest("[data-del-hot]"))){
+        if(confirm("确定删除这条热点存档吗？")){ deleteRecord("hotspots", el.getAttribute("data-del-hot")); }
+        return;
+      }
+      if((el = t.closest("[data-del-tl]"))){
+        if(confirm("确定删除这条里程碑吗？")){ deleteRecord("timeline", el.getAttribute("data-del-tl")); }
+        return;
+      }
+      if((el = t.closest("[data-del-diary]"))){
+        if(confirm("确定删除这篇日记吗？")){ deleteRecord("diary", el.getAttribute("data-del-diary")); }
+        return;
+      }
+      if((el = t.closest("[data-tl-left]")) || (el = t.closest("[data-tl-right]"))){
+        var tlId = el.getAttribute("data-tl-left") || el.getAttribute("data-tl-right");
+        moveTlItemBy(tlId, el.hasAttribute("data-tl-left") ? -1 : 1);
+        return;
+      }
+      if((el = t.closest(".cal-cell[data-date]"))){
+        var ds2 = el.getAttribute("data-date");
+        if(state.rangeA && !state.rangeB && ds2 !== state.rangeA){
+          state.rangeB = ds2;
+          if(state.rangeB < state.rangeA){ var tmpD = state.rangeA; state.rangeA = state.rangeB; state.rangeB = tmpD; }
+          state.selDate = ds2;
+          $("rangeTitle").textContent = "已选 " + state.rangeA + " ~ " + state.rangeB;
+          $("rangeAiOut").style.display = "none";
+          $("rangeBox").style.display = "block";
+        } else if(state.rangeA && state.rangeB){
+          state.rangeA = null; state.rangeB = null;
+          $("rangeBox").style.display = "none";
+          state.selDate = ds2;
+        } else {
+          state.rangeA = ds2; state.rangeB = null;
+          state.selDate = ds2;
+          $("rangeBox").style.display = "none";
+        }
+        refreshAll();
+        return;
+      }
+      if(t.id==="compSvg" || t.closest("#compSvg")){
+        state.quoteIdx++;
+        renderCompanion();
+        return;
+      }
+      if(t.closest("#aiFab")){
+        $("aiDrawer").classList.add("open");
+        return;
+      }
+      if(t.id==="aiClose" || t.closest("#aiClose")){
+        $("aiDrawer").classList.remove("open");
+        return;
+      }
+      if(t.id==="aiSetBtn" || t.closest("#aiSetBtn")){
+        $("setMask").classList.add("open");
+        return;
+      }
+      if(t.id==="openSet" || t.closest("#openSet")){
+        $("setMask").classList.add("open");
+        return;
+      }
+      if(t.id==="setClose" || t.closest("#setClose")){
+        $("setMask").classList.remove("open");
+        return;
+      }
+      if(t.id==="aiSend" || t.closest("#aiSend")){
+        var v = $("aiInput").value.trim();
+        if(!v) return;
+        $("aiInput").value = "";
+        aiPush("user", v);
+        aiPush("assistant", "思考中…");
+        var box = $("aiMsgs");
+        arkChat(v).then(function(txt){
+          state.aiMsgs.pop();
+          var r = aiHandleReply(txt);
+          aiPush("assistant", r.display);
+          if(r.commands){
+            execAiCommands(r.commands, function(n){
+              aiPush("assistant", "✅ 已帮你新增 " + n + " 条记录，工作台已同步刷新");
+            });
+          }
+        }).catch(function(e2){
+          state.aiMsgs.pop();
+          aiPush("assistant", "出错啦：" + (e2 && e2.message ? e2.message : "未知错误"));
+        });
+        return;
+      }
+      if(t.closest("[data-ai-chip]")){
+        var chip = t.closest("[data-ai-chip]");
+        var cv = chip.getAttribute("data-ai-chip");
+        $("aiDrawer").classList.add("open");
+        aiPush("user", cv);
+        aiPush("assistant", "思考中…");
+        arkChat(cv).then(function(txt){
+          state.aiMsgs.pop();
+          var r = aiHandleReply(txt);
+          aiPush("assistant", r.display);
+          if(r.commands){
+            execAiCommands(r.commands, function(n){
+              aiPush("assistant", "✅ 已帮你新增 " + n + " 条记录，工作台已同步刷新");
+            });
+          }
+        }).catch(function(e3){
+          state.aiMsgs.pop();
+          aiPush("assistant", "出错啦：" + (e3 && e3.message ? e3.message : "未知错误"));
+        });
+        return;
+      }
+      if(t.id==="aiTidyBtn" || t.closest("#aiTidyBtn")){
+        aiTidyMeeting();
+        return;
+      }
+      if(t.id==="aiReviewBtn" || t.closest("#aiReviewBtn")){
+        aiWeekly();
+        return;
+      }
+    });
+    document.addEventListener("change", function(e){
+      var t = e.target;
+      if(!(t && t.matches)) return;
+      if(t.matches("[data-prog-id]")){
+        updateRecord("schools", t.getAttribute("data-prog-id"), {"申请进度": {select: t.value}});
+      }
+      if(t.matches("[data-order-status-id]")){
+        updateRecord("orders", t.getAttribute("data-order-status-id"), {"交付状态": {select: t.value}});
+      }
+      if(t.matches("[data-topic-status-id]")){
+        updateRecord("topics", t.getAttribute("data-topic-status-id"), {"发布状态": {select: t.value}});
+      }
+    });
+    // 日记：AI 点评 + 保存
+    var lastDiaryAi = "";
+    $("diAiBtn").addEventListener("click", function(){
+      var txt = $("diContent").value.trim();
+      if(!txt){ alert("先把今天的日记写下来再让 AI 点评"); return; }
+      if(!hasSDK()){ alert("离线演示模式不可用，且需先在设置里填 AI Key"); return; }
+      var out = $("diAiOut");
+      out.style.display = "block";
+      out.textContent = "AI 正在读你的日记…";
+      var btn = $("diAiBtn"); btn.disabled = true;
+      var dTxt = $("diDate").value || todayStr();
+      var moodSel = $("diMood").value;
+      var dayTasks = [];
+      state.tasks.forEach(function(t){
+        if(taskCovers(t, dTxt)) dayTasks.push((t["已完成"]?"（已完成）":"") + t["任务内容"]);
+      });
+      var prompt = "我 " + dTxt + " 的日记" + (moodSel?("（我给今天贴的心情标签是：" + moodSel + "）"):"") + "：" + txt
+        + "\n当天工作台任务：" + (dayTasks.join("；") || "（无）")
+        + "\n\n请用不超过150字点评这一天：1)先肯定做得好的事（具体到事）；2)针对日记里的烦恼，温柔但实际地说说怎么看待它；3)给明天1个最小可行的小建议。语气像朋友，不要说教，不要罗列模板。";
+      var pr = arkChat(prompt);
+      pr.then(function(reply){
+        lastDiaryAi = reply;
+        out.textContent = reply;
+      }, function(e){
+        out.textContent = "点评失败：" + (e && e.message ? e.message : "未知错误");
+      });
+      pr.then(function(){ btn.disabled = false; }, function(){ btn.disabled = false; });
+    });
+    $("diSaveBtn").addEventListener("click", function(){
+      var txt = $("diContent").value.trim();
+      if(!txt){ alert("日记内容还没写"); return; }
+      var dTxt = $("diDate").value || todayStr();
+      var dprops = {"日记日期":{date:dTxt}, "日记内容":{text:txt}, "AI点评":{text:lastDiaryAi||""}};
+      if($("diMood").value){ dprops["日记心情"] = {select: optIdByName("日记心情", optionTextById("日记心情", $("diMood").value))}; }
+      addRecord("diary", dprops, "日记已保存")
+        .then(function(ok){ if(ok!==false){ $("diContent").value=""; lastDiaryAi=""; $("diAiOut").style.display="none"; } });
+    });
+    // ＋ 按钮与时间段菜单
+    $("calAddBtn").addEventListener("click", function(){
+      var b = $("quickAddBox");
+      var show = (b.style.display==="none");
+      b.style.display = show ? "block" : "none";
+      if(show){ $("taskDate").value = state.selDate || todayStr(); $("taskEnd").value = ""; }
+    });
+    $("rangeCancel").addEventListener("click", function(){
+      state.rangeA = null; state.rangeB = null;
+      $("rangeBox").style.display = "none";
+      refreshAll();
+    });
+    $("rangeAddBtn").addEventListener("click", function(){
+      $("quickAddBox").style.display = "block";
+      $("taskDate").value = state.rangeA || state.selDate || todayStr();
+      $("taskEnd").value = state.rangeB || "";
+    });
+    $("rangeAiBtn").addEventListener("click", function(){
+      var a = state.rangeA, b = state.rangeB;
+      if(!a || !b){ return; }
+      if(!hasSDK()){ alert("离线演示模式不可用，且需先在设置里填 AI Key"); return; }
+      var out = $("rangeAiOut");
+      out.style.display = "block";
+      out.textContent = "AI 正在分析 " + a + " ~ " + b + " 的任务和碎碎念…";
+      var btn = $("rangeAiBtn"); btn.disabled = true;
+      var prompt = "以下是 " + a + " 到 " + b + " 期间我的工作台记录：\n" + rangeSnapshot(a, b)
+        + "\n\n请：1)按 求职/留学/主业(将来的正职)/副业/健康 分类总结这段时间的进展和问题，不超过200字；2)给出接下来最优先处理的3件事（排好序）；3)把记录里明显应该落地的事项用 commands JSON 帮我加进去（add_task 加任务、add_timeline 加里程碑；已有的不要重复加；碎碎念里关于选题/接单/热点的内容也可以用对应 action 归类）。";
+      var p = arkChat(prompt);
+      p.then(function(txt){
+        var r = aiHandleReply(txt);
+        out.textContent = r.display;
+        if(r.commands){
+          execAiCommands(r.commands, function(n){
+            out.textContent += "\n\n✅ 已自动归类新增 " + n + " 条记录（各模块已同步刷新）";
+          });
+        }
+      }, function(e){
+        out.textContent = "分析失败：" + (e && e.message ? e.message : "未知错误");
+      });
+      p.then(function(){ btn.disabled = false; }, function(){ btn.disabled = false; });
+    });
+    $("aiInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("aiSend").click(); } });
+    // 任务表单
+    $("taskForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var dv = f.querySelector('[name="task_date"]').value;
+      var ev = f.querySelector('[name="task_end"]').value;
+      if(ev && !dv){ dv = todayStr(); }
+      if(ev && dv && ev < dv){ alert("结束日期不能早于开始日期"); return; }
+      var props = {
+        "任务内容": {text: f.querySelector('[name="task_text"]').value.trim()},
+        "任务备注": {text: f.querySelector('[name="task_note"]').value.trim()}
+      };
+      if(dv){ props["任务日期"] = {date: dv}; }
+      if(ev){ props["任务结束日期"] = {date: ev}; }
+      addRecord("tasks", props, "任务已添加").then(function(ok){
+        if(ok!==false){ f.reset(); clearFormCache(f); $("quickAddBox").style.display = "none"; }
+      });
+    });
+    // 岗位表单
+    $("jobForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var statusVal = f.querySelector('[name="job_status"]').value;
+      var channelVal = f.querySelector('[name="job_channel"]').value;
+      var dateVal = f.querySelector('[name="job_date"]').value;
+      var props = {
+        "公司": {text: f.querySelector('[name="job_company"]').value.trim()},
+        "岗位名称": {text: f.querySelector('[name="job_title"]').value.trim()},
+        "岗位状态": {select: statusVal ? optIdByName("岗位状态", optionTextById("岗位状态", statusVal)) : optIdByName("岗位状态","待投递")},
+        "岗位备注": {text: f.querySelector('[name="job_note"]').value.trim()}
+      };
+      if(channelVal){ props["投递渠道"] = {select: optIdByName("投递渠道", optionTextById("投递渠道", channelVal))}; }
+      if(dateVal){ props["投递日期"] = {date: dateVal}; }
+      addRecord("jobs", props, "岗位已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 院校表单
+    $("schForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var uv = f.querySelector('[name="sch_url"]').value.trim();
+      var pv = f.querySelector('[name="sch_progress"]').value;
+      var dv = f.querySelector('[name="sch_deadline"]').value;
+      var props = {
+        "院校名称": {text: f.querySelector('[name="sch_name"]').value.trim()},
+        "专业方向": {text: f.querySelector('[name="sch_major"]').value.trim()},
+        "雅思要求": {text: f.querySelector('[name="sch_ielts"]').value.trim()},
+        "申请材料清单": {text: f.querySelector('[name="sch_materials"]').value.trim()},
+        "申请进度": {select: pv ? optIdByName("申请进度", optionTextById("申请进度", pv)) : optIdByName("申请进度","准备中")},
+        "申请备注": {text: f.querySelector('[name="sch_note"]').value.trim()}
+      };
+      if(uv){ props["官网链接"] = {url:{text:uv, link:(uv.indexOf("http")===0?uv:"https://"+uv)}}; }
+      if(dv){ props["申请截止日期"] = {date: dv}; }
+      addRecord("schools", props, "院校已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 会议纪要表单
+    $("mtForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var dv = f.querySelector('[name="mt_date"]').value;
+      var props = {
+        "会议主题": {text: f.querySelector('[name="mt_topic"]').value.trim()},
+        "参会人员": {text: f.querySelector('[name="mt_attendees"]').value.trim()},
+        "会议要点": {text: f.querySelector('[name="mt_points"]').value.trim()},
+        "跟进事项": {text: f.querySelector('[name="mt_followups"]').value.trim()},
+        "会议备注": {text: f.querySelector('[name="mt_note"]').value.trim()}
+      };
+      if(dv){ props["会议日期"] = {date: dv}; }
+      addRecord("meetings", props, "纪要已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); $("rawNotes").value=""; } });
+    });
+    // 财务表单
+    $("finForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      addRecord("finance", {
+        "账单月份": {text: f.querySelector('[name="fin_month"]').value.trim()},
+        "收入金额": {number: parseFloat(f.querySelector('[name="fin_income"]').value)||0},
+        "支出金额": {number: parseFloat(f.querySelector('[name="fin_expense"]').value)||0},
+        "财务备注": {text: f.querySelector('[name="fin_note"]').value.trim()}
+      }, "记录已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 体重表单
+    $("wtForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var dv = f.querySelector('[name="wt_date"]').value;
+      var props = {
+        "体重数值": {number: parseFloat(f.querySelector('[name="wt_value"]').value)||0},
+        "体重备注": {text: f.querySelector('[name="wt_note"]').value.trim()}
+      };
+      if(dv){ props["称重日期"] = {date: dv}; }
+      addRecord("weight", props, "体重已记录").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 健康表单
+    $("hlForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var tv = f.querySelector('[name="hl_type"]').value;
+      var dv = f.querySelector('[name="hl_date"]').value;
+      var props = {
+        "健康项目": {text: f.querySelector('[name="hl_item"]').value.trim()},
+        "反馈说明": {text: f.querySelector('[name="hl_feedback"]').value.trim()},
+        "健康备注": {text: f.querySelector('[name="hl_note"]').value.trim()}
+      };
+      if(tv){ props["健康类型"] = {select: optIdByName("健康类型", optionTextById("健康类型", tv))}; }
+      if(dv){ props["记录日期"] = {date: dv}; }
+      addRecord("health", props, "记录已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 接单表单
+    $("orderForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var sv = f.querySelector('[name="od_start"]').value;
+      var dv = f.querySelector('[name="od_due"]').value;
+      var pv = f.querySelector('[name="od_status"]').value;
+      var props = {
+        "客户名称": {text: f.querySelector('[name="od_client"]').value.trim()},
+        "项目名称": {text: f.querySelector('[name="od_project"]').value.trim()},
+        "报价金额": {number: parseFloat(f.querySelector('[name="od_price"]').value)||0},
+        "副业备注": {text: f.querySelector('[name="od_note"]').value.trim()}
+      };
+      if(sv){ props["接单日期"] = {date: sv}; }
+      if(dv){ props["交付截止"] = {date: dv}; }
+      if(pv){ props["交付状态"] = {select: optIdByName("交付状态", optionTextById("交付状态", pv))}; }
+      addRecord("orders", props, "接单已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 选题表单
+    $("topicForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var dv = f.querySelector('[name="tp_date"]').value;
+      var pv = f.querySelector('[name="tp_platform"]').value;
+      var cv = f.querySelector('[name="tp_direction"]').value;
+      var sv = f.querySelector('[name="tp_status"]').value;
+      var props = {
+        "选题标题": {text: f.querySelector('[name="tp_title"]').value.trim()},
+        "数据表现": {text: f.querySelector('[name="tp_data"]').value.trim()},
+        "选题备注": {text: f.querySelector('[name="tp_note"]').value.trim()}
+      };
+      if(dv){ props["发布日期"] = {date: dv}; }
+      if(pv){ props["发布平台"] = {select: optIdByName("发布平台", optionTextById("发布平台", pv))}; }
+      if(cv){ props["内容方向"] = {select: optIdByName("内容方向", optionTextById("内容方向", cv))}; }
+      if(sv){ props["发布状态"] = {select: optIdByName("发布状态", optionTextById("发布状态", sv))}; }
+      addRecord("topics", props, "选题已保存").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); } });
+    });
+    // 热点快速存档
+    $("hotspotBtn").addEventListener("click", function(){
+      var v = $("hotspotInput").value.trim();
+      if(!v){ alert("先粘贴热点内容"); return; }
+      addRecord("hotspots", {"热点内容":{text:v}, "热点日期":{date:todayStr()}}, "已存档")
+        .then(function(ok){ if(ok!==false){ $("hotspotInput").value=""; } });
+    });
+    $("hotspotInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("hotspotBtn").click(); } });
+    // 时间线
+    $("tlAddBtn").addEventListener("click", function(){
+      var f = $("tlForm");
+      f.style.display = (f.style.display==="none") ? "block" : "none";
+    });
+    $("tlForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var f = e.target;
+      var tv = f.querySelector('[name="tl_type"]').value;
+      var ov = f.querySelector('[name="tl_order"]').value;
+      var maxOrder = 0;
+      state.timeline.forEach(function(r){ if((+r["排序"]||0)>maxOrder) maxOrder=+r["排序"]||0; });
+      var props = {
+        "阶段名称": {text: f.querySelector('[name="tl_stage"]').value.trim()},
+        "事项标题": {text: f.querySelector('[name="tl_title"]').value.trim()},
+        "事项说明": {text: f.querySelector('[name="tl_desc"]').value.trim()},
+        "排序": {number: ov ? (parseFloat(ov)||0) : (maxOrder+1)}
+      };
+      if(tv){ props["事项类型"] = {select: optIdByName("事项类型", optionTextById("事项类型", tv))}; }
+      addRecord("timeline", props, "里程碑已添加").then(function(ok){ if(ok!==false){ f.reset(); clearFormCache(f); f.style.display="none"; } });
+    });
+    // 闪电清单导入
+    $("sdToggle").addEventListener("click", function(){
+      var b = $("sdBox");
+      b.style.display = (b.style.display==="none") ? "block" : "none";
+    });
+    $("sdImport").addEventListener("click", function(){
+      var lines = $("sdText").value.split(/\n+/).map(function(x){ return x.trim(); }).filter(function(x){ return !!x; });
+      if(!lines.length){ alert("先粘贴任务内容，一行一条"); return; }
+      if(!hasSDK()){ alert("离线演示模式不可导入"); return; }
+      var okN=0, failN=0;
+      var chain = Promise.resolve();
+      lines.forEach(function(line){
+        chain = chain.then(function(){
+          var d = "", txt = line;
+          var m = line.match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);
+          if(m){ d = m[1]; txt = m[2]; }
+          else {
+            var m2 = line.match(/^(\d{1,2})月(\d{1,2})日\s+(.+)$/);
+            if(m2){
+              var mm = +m2[1], now = new Date();
+              var y = now.getFullYear();
+              if(mm < now.getMonth()-2){ y = y+1; }
+              d = fmtY(y, mm-1, +m2[2]); txt = m2[3];
+            }
+          }
+          var props = {"任务内容":{text:txt}, "已完成":{checkbox:false}};
+          var useD = d || state.selDate;
+          if(useD){ props["任务日期"] = {date: useD}; }
+          return Store.add("tasks", props)
+            .then(function(){ okN++; }, function(){ failN++; });
+        });
+      });
+      chain.then(function(){
+        $("sdHint").textContent = "导入完成：成功 " + okN + " 条" + (failN ? ("，失败 " + failN + " 条") : "");
+        return loadTable("tasks");
+      }).then(function(){
+        setSync("已同步", true);
+        refreshAll();
+        $("sdText").value = "";
+      });
+    });
+    // 目标
+    $("goalBtn").addEventListener("click", function(){
+      var v = parseFloat($("goalInput").value)||0;
+      try{ localStorage.setItem(LS_PREFIX+"goal", String(v)); }catch(_e){}
+      state.goal = v;
+      refreshAll();
+    });
+    // 导出 Excel 备份（.xls，Excel/WPS 可直接打开）
+    var exportBtn = document.getElementById("btnExport");
+    if(exportBtn){
+      exportBtn.addEventListener("click", exportExcel);
+    }
+    var clearBtn = document.getElementById("btnClearDemo");
+    if(clearBtn){
+      clearBtn.addEventListener("click", function(){
+        if(!confirm("将删除所有备注/一句话含「示例」的记录，确定吗？")) return;
+        function isDemo(r){
+          var s=[r["岗位备注"],r["申请备注"],r["财务备注"],r["任务备注"],r["会议备注"],r["健康备注"],r["体重备注"],r["心情一句话"],r["副业备注"],r["选题备注"],r["热点内容"],r["事项说明"],r["日记备注"]].map(function(x){return String(x||"");}).join("|");
+          return s.indexOf("示例")>=0;
+        }
+        var n=0, p=Promise.resolve();
+        TABLE_KEYS.forEach(function(k){
+          p=p.then(function(){ return Store.getAllTable(k).then(function(rows){ return rows.filter(isDemo).reduce(function(q,r){ return q.then(function(){ n++; return Store.remove(k,r._id); }); },Promise.resolve()); }); });
+        });
+        p.then(function(){ return loadAll(); }).then(function(){ refreshAll(); alert("已删除 "+n+" 条示例数据"); }).catch(function(e){ alert("清理失败："+(e&&e.message?e.message:"未知错误")); });
+      });
+    }
+  }
+
+  /* ========== 独立版新增：个人记忆、全局搜索、今日点评、时间线确认、云端设置 ========== */
+  var DEFAULT_PROFILE = "恒半（徐锦霞），东莞理工学院文化产业管理2026届；在深圳/广州求职（插画/设计/外贸/外企方向）；申请港硕（港科中国文化已递交为主力，另港理/城大/澳门/英国Plan B）；有插画副业与自媒体计划；在牙齿矫正、近视、管理体重；喜欢奶油+鼠尾草绿、温暖简洁直接的中文。";
+  function getProfileText(){
+    try{ return localStorage.getItem(LS_PREFIX+"profile") || DEFAULT_PROFILE; }catch(_e){ return DEFAULT_PROFILE; }
+  }
+  function textOf(v){
+    if(v===null || v===undefined) return "";
+    if(typeof v==="string") return v;
+    if(typeof v==="number" || typeof v==="boolean") return String(v);
+    if(typeof v==="object"){ if(v.link) return v.link; if(v.text) return String(v.text); return JSON.stringify(v); }
+    return String(v);
+  }
+  var SEARCH_META = {
+    tasks:{label:"任务",tab:"today",title:function(r){return r["任务内容"]||"未命名任务";},snip:function(r){return [r["任务日期"],r["优先级"],r["任务备注"]].filter(Boolean).join(" · ");}},
+    diary:{label:"日记",tab:"diary",title:function(r){return r["日记标题"]||String(r["日记内容"]||"").substring(0,24)||"日记";},snip:function(r){return [r["日记日期"],r["日记心情"],r["日记内容"]].filter(Boolean).join(" · ").substring(0,120);}},
+    jobs:{label:"求职",tab:"job",title:function(r){return [r["公司"],r["岗位名称"]].filter(Boolean).join(" · ")||"岗位";},snip:function(r){return [r["投递渠道"],r["岗位状态"],r["岗位备注"]].filter(Boolean).join(" · ");}},
+    schools:{label:"留学",tab:"school",title:function(r){return [r["院校名称"],r["专业方向"]].filter(Boolean).join(" · ")||"院校";},snip:function(r){return [r["申请进度"],r["申请截止日期"],r["申请备注"]].filter(Boolean).join(" · ");}},
+    finance:{label:"攒钱",tab:"fin",title:function(r){return (r["账单月份"]||"")+" 收支";},snip:function(r){return ["收 "+cellVal(r["收入金额"]),"支 "+cellVal(r["支出金额"]),r["财务备注"]].filter(Boolean).join(" · ");}},
+    meetings:{label:"会议",tab:"work",title:function(r){return r["会议主题"]||"会议纪要";},snip:function(r){return [r["会议日期"],r["会议要点"],r["跟进事项"]].filter(Boolean).join(" · ");}},
+    health:{label:"健康",tab:"health",title:function(r){return r["健康项目"]||r["健康类型"]||"健康记录";},snip:function(r){return [r["记录日期"],r["反馈说明"],r["健康备注"]].filter(Boolean).join(" · ");}},
+    weight:{label:"体重",tab:"health",title:function(r){return (r["称重日期"]||"")+" "+cellVal(r["体重数值"])+"kg";},snip:function(r){return r["体重备注"]||"";}},
+    orders:{label:"副业接单",tab:"side",title:function(r){return [r["客户名称"],r["项目名称"]].filter(Boolean).join(" · ")||"接单";},snip:function(r){return [r["交付状态"],r["交付截止"],r["副业备注"]].filter(Boolean).join(" · ");}},
+    topics:{label:"选题",tab:"side",title:function(r){return r["选题标题"]||"选题";},snip:function(r){return [r["发布平台"],r["内容方向"],r["发布状态"],r["选题备注"]].filter(Boolean).join(" · ");}},
+    hotspots:{label:"热点",tab:"side",title:function(r){return String(r["热点内容"]||"热点").substring(0,28);},snip:function(r){return [r["热点日期"],r["热点备注"]].filter(Boolean).join(" · ");}},
+    timeline:{label:"时间线",tab:"today",title:function(r){return r["事项标题"]||"事项";},snip:function(r){return [r["阶段名称"],r["事项类型"],r["事项说明"]].filter(Boolean).join(" · ");}},
+    mood:{label:"心情",tab:"diary",title:function(r){return r["心情一句话"]||r["心情状态"]||"心情";},snip:function(r){return r["心情日期"]||"";}}
+  };
+  function buildSearchDocs(){
+    var docs=[];
+    TABLE_KEYS.forEach(function(k){
+      var meta=SEARCH_META[k]; if(!meta) return;
+      (state[k]||[]).forEach(function(r){
+        var title=meta.title(r)||"未命名";
+        var snip=meta.snip(r)||"";
+        var all=[meta.label,title,snip];
+        Object.keys(r).forEach(function(key){ if(key!=="_id"&&key!=="_updatedAt") all.push(textOf(r[key])); });
+        docs.push({table:k,id:r._id,label:meta.label,tab:meta.tab,title:title,snippet:snip,searchText:all.join(" ").toLowerCase(),record:r});
+      });
+    });
+    return docs;
+  }
+  function searchDocs(q){
+    var terms=String(q||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if(!terms.length) return [];
+    var docs=buildSearchDocs();
+    return docs.filter(function(d){
+      for(var i=0;i<terms.length;i++){ if(d.searchText.indexOf(terms[i])<0) return false; }
+      return true;
+    }).slice(0,40);
+  }
+  function renderSearchResults(el,list,q){
+    if(!el) return;
+    if(!String(q||"").trim()){ el.innerHTML=""; el.classList.remove("open"); return; }
+    if(!list.length){ el.innerHTML='<div class="sr-item"><div class="sr-main"><div class="sr-snip">没有找到匹配的内容</div></div></div>'; el.classList.add("open"); return; }
+    el.innerHTML="";
+    list.forEach(function(doc){
+      var item=document.createElement("div"); item.className="sr-item"; item.tabIndex=0;
+      var chip=document.createElement("span"); chip.className="sr-chip"; chip.textContent=doc.label;
+      var main=document.createElement("div"); main.className="sr-main";
+      var title=document.createElement("div"); title.className="sr-title"; title.textContent=doc.title;
+      var snip=document.createElement("div"); snip.className="sr-snip"; snip.textContent=doc.snippet;
+      main.appendChild(title); main.appendChild(snip); item.appendChild(chip); item.appendChild(main);
+      item.addEventListener("click", function(){ openRecordDetail(doc); el.classList.remove("open"); });
+      el.appendChild(item);
+    });
+    el.classList.add("open");
+  }
+  function openRecordDetail(doc){
+    var mask=$("recordDetailMask"); if(!mask) return;
+    $("recordDetailTitle").textContent=doc.label+" · "+doc.title;
+    var body=$("recordDetailBody"); body.innerHTML="";
+    var r=doc.record||{};
+    Object.keys(r).forEach(function(k){
+      if(k==="_id"||k==="_updatedAt") return;
+      var row=document.createElement("div");
+      row.style.cssText="display:flex;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0;";
+      var key=document.createElement("span"); key.style.cssText="color:var(--sub);min-width:72px;flex:none;"; key.textContent=k;
+      var val=document.createElement("span"); val.style.cssText="white-space:pre-wrap;word-break:break-word;"; val.textContent=cellVal(r[k])||"—";
+      row.appendChild(key); row.appendChild(val); body.appendChild(row);
+    });
+    $("recordDetailGo").setAttribute("data-tab", doc.tab);
+    mask.classList.add("open");
+  }
+  function bindSearch(){
+    [["todaySearch","todaySearchResults"],["diarySearch","diarySearchResults"]].forEach(function(pair){
+      var input=$(pair[0]), out=$(pair[1]); if(!input||!out) return;
+      var timer=null;
+      input.addEventListener("input", function(){
+        clearTimeout(timer);
+        timer=setTimeout(function(){ renderSearchResults(out, searchDocs(input.value), input.value); }, 120);
+      });
+      input.addEventListener("focus", function(){ if(input.value.trim()) renderSearchResults(out, searchDocs(input.value), input.value); });
+      input.addEventListener("keydown", function(e){ if(e.key==="Escape"){ input.value=""; renderSearchResults(out,[],""); input.blur(); } });
+    });
+    var close=$("recordDetailClose"); if(close) close.addEventListener("click", function(){ $("recordDetailMask").classList.remove("open"); });
+    var go=$("recordDetailGo"); if(go) go.addEventListener("click", function(){ var tab=go.getAttribute("data-tab"); $("recordDetailMask").classList.remove("open"); if(tab){ switchTab(tab); } });
+  }
+
+  function opPick(op, keys, fallback){ for(var i=0;i<keys.length;i++){ if(op && op[keys[i]]!==undefined && op[keys[i]]!==null && op[keys[i]]!=="") return op[keys[i]]; } return fallback===undefined?"":fallback; }
+  function normTimelineOps(ops){
+    return (Array.isArray(ops)?ops:[]).map(function(o){
+      var x=o||{};
+      return {op:String(x.op||x.action||"add").toLowerCase(), id:String(x.id||x._id||""), stage:String(opPick(x,["阶段","阶段名称","stage"],"")), title:String(opPick(x,["标题","事项标题","title"],"")), type:String(opPick(x,["类型","事项类型","type"],"")), desc:String(opPick(x,["说明","事项说明","desc"],"")), order:opPick(x,["排序","order"],undefined), reason:String(opPick(x,["reason","原因","为什么"],""))};
+    });
+  }
+  function findTimelineById(id){ for(var i=0;i<state.timeline.length;i++){ if(state.timeline[i]._id===id) return state.timeline[i]; } return null; }
+  function describeTimelineOp(op){
+    if(op.op==="add"){ return "新增："+(op.stage||"未分组")+" → "+(op.title||"新事项")+(op.type?("（"+op.type+"）"):""); }
+    var old=findTimelineById(op.id);
+    if(!old) return "修改：未找到对应事项「"+(op.title||op.id)+"」，可能已删除";
+    var parts=[];
+    if(op.stage && op.stage!==old["阶段名称"]) parts.push("阶段 "+(old["阶段名称"]||"未分组")+"→"+op.stage);
+    if(op.title && op.title!==old["事项标题"]) parts.push("标题 "+(old["事项标题"]||"")+"→"+op.title);
+    if(op.type && op.type!==old["事项类型"]) parts.push("类型→"+op.type);
+    if(op.desc && op.desc!==old["事项说明"]) parts.push("说明→"+op.desc);
+    if(op.order!==undefined && op.order!=="" && +op.order!==(+old["排序"]||0)) parts.push("顺序→"+op.order);
+    return "修改「"+(old["事项标题"]||"事项")+"」："+(parts.join("；")||"无可见变化")+(op.reason?("（"+op.reason+"）"):"");
+  }
+  function hashText(s){
+    var h=2166136261;
+    for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+    return (h>>>0).toString(16);
+  }
+  function parseJsonLoose(txt){
+    if(!txt) return null;
+    var s=String(txt).replace(/```json/gi,"").replace(/```/g,"").trim();
+    var a=s.indexOf("{"), b=s.lastIndexOf("}");
+    if(a<0||b<=a) return null;
+    try{ return JSON.parse(s.substring(a,b+1)); }catch(_e){ return null; }
+  }
+  function dayMinus(ds,n){ var p=String(ds).split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); d.setDate(d.getDate()-n); return fmtY(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function buildDailyPayload(date){
+    var d=date||state.selDate||todayStr();
+    function cut(s,n){ s=String(s||""); return s.length>n?s.substring(0,n)+"…":s; }
+    var tasks=state.tasks.filter(function(t){
+      var r=taskRange(t), s=r.s;
+      if(!s) return false;
+      var inDay=s<=d && d<=r.e;
+      var overdue=!t["已完成"] && s<d;
+      return inDay||overdue;
+    }).map(function(t){
+      var r=taskRange(t);
+      return {id:t._id,内容:cut(t["任务内容"],100),开始:r.s,结束:r.e,优先级:t["优先级"]||"",已完成:!!t["已完成"],逾期:!t["已完成"]&&r.s<d,备注:cut(t["任务备注"],80)};
+    });
+    var diaries=state.diary.filter(function(x){ return dbDate(x["日记日期"])===d; }).map(function(x){
+      return {id:x._id,日期:d,心情:x["日记心情"]||"",标题:x["日记标题"]||"",内容:cut(x["日记内容"],600),AI点评:cut(x["AI点评"],200)};
+    });
+    if(!diaries.length && state.diary.length){
+      var latest=state.diary.slice().sort(function(a,b){ return String(b["日记日期"]||"")>String(a["日记日期"]||"")?-1:1; })[0];
+      diaries.push({id:latest._id,日期:dbDate(latest["日记日期"]),心情:latest["日记心情"]||"",内容:cut(latest["日记内容"],400),备注:"最近一篇（非当日）"});
+    }
+    var cut7=dayMinus(d,7);
+    var health=state.health.filter(function(h){ var x=dbDate(h["记录日期"]); return x&&x>=cut7&&x<=d; }).map(function(h){ return {日期:dbDate(h["记录日期"]),类型:h["健康类型"]||"",项目:cut(h["健康项目"],60),反馈:cut(h["反馈说明"],120)}; });
+    var weight=state.weight.filter(function(w){ var x=dbDate(w["称重日期"]); return x&&x>=cut7&&x<=d; }).map(function(w){ return {日期:dbDate(w["称重日期"]),数值:w["体重数值"],备注:cut(w["体重备注"],60)}; });
+    var js={待投递:0,已投递:0,面试中:0,已回复:0,Offer:0,暂不合适:0};
+    state.jobs.forEach(function(j){ var st=j["岗位状态"]||"待投递"; if(js[st]!==undefined) js[st]++; });
+    var recentJobs=state.jobs.slice().sort(function(a,b){ return String(b["投递日期"]||"")>String(a["投递日期"]||"")?-1:1; }).slice(0,6).map(function(j){ return {公司:j["公司"]||"",岗位:j["岗位名称"]||"",渠道:j["投递渠道"]||"",状态:j["岗位状态"]||"",日期:dbDate(j["投递日期"])}; });
+    var schools=state.schools.map(function(s){ var dl=dbDate(s["申请截止日期"]), dd=dl?diffDays(d,dl):null; return {院校:s["院校名称"]||"",进度:s["申请进度"]||"",截止:dl,距截止天:dd,备注:cut(s["申请备注"],80)}; }).filter(function(s){ return (s.距截止天!==null&&s.距截止天>=0&&s.距截止天<=60)||(s.进度&&s.进度!=="出结果"); }).slice(0,8);
+    var timeline=state.timeline.slice().sort(function(a,b){ return (+a["排序"]||9999)-(+b["排序"]||9999); }).slice(0,30).map(function(t){ return {id:t._id,阶段:t["阶段名称"]||"",标题:t["事项标题"]||"",类型:t["事项类型"]||"",说明:cut(t["事项说明"],90)}; });
+    var orders=state.orders.filter(function(o){ var st=o["交付状态"]||""; return st!=="已收款"&&st!=="已取消"&&st!=="已交付"; }).slice(0,5).map(function(o){ return {客户:o["客户名称"]||"",项目:o["项目名称"]||"",截止:dbDate(o["交付截止"]),状态:o["交付状态"]||""}; });
+    var topics=state.topics.filter(function(t){ var st=t["发布状态"]||""; return st==="灵感"||st==="创作中"; }).slice(0,5).map(function(t){ return {标题:t["选题标题"]||"",平台:t["发布平台"]||"",状态:t["发布状态"]||""}; });
+    return {日期:d,任务:tasks,日记:diaries,最近7天健康:health,最近7天体重:weight,求职:{汇总:js,最近:recentJobs},留学:schools,时间线:timeline,副业:{进行中接单:orders,创作中选题:topics}};
+  }
+  function renderDailyReview(cacheObj){
+    var out=$("dailyReviewOut"), meta=$("dailyReviewMeta"); if(!out) return;
+    var r=(cacheObj&&cacheObj.result)||{};
+    var priorities=Array.isArray(r.priorities)?r.priorities:[];
+    var facts=(r.facts&&typeof r.facts==="object")?r.facts:{summary:textOf(r.facts)};
+    var emo=(r.emotions&&typeof r.emotions==="object")?r.emotions:{acknowledge:textOf(r.emotions)};
+    var ops=normTimelineOps(r.timeline_ops); state.pendingTimelineOps=ops;
+    var html="";
+    if(priorities.length){
+      html+='<div class="dr-sec"><b>🌿 先做什么</b><ol>';
+      priorities.slice(0,4).forEach(function(p){
+        if(typeof p==="string"){ html+="<li>"+esc(p)+"</li>"; return; }
+        var step=p.step||p["步骤"]||""; var why=p.why?(" — "+p.why):""; var mins=p.minutes?("（约"+p.minutes+"分钟）"):"";
+        html+="<li>"+esc(step+mins+why)+"</li>";
+      });
+      html+='</ol></div>';
+    }
+    if(facts.summary || (facts.risks&&facts.risks.length) || (facts.suggestions&&facts.suggestions.length)){
+      html+='<div class="dr-sec"><b>📌 事实层</b>';
+      if(facts.summary) html+='<div style="font-size:13px;margin-bottom:6px;">'+esc(facts.summary)+'</div>';
+      if(facts.risks&&facts.risks.length) html+='<div style="font-size:12px;color:#a35a4f;"><b style="display:inline;color:#a35a4f;">要注意：</b>'+facts.risks.map(function(x){return esc(x);}).join("；")+'</div>';
+      if(facts.suggestions&&facts.suggestions.length) html+='<div style="font-size:12px;margin-top:4px;"><b style="display:inline;">建议：</b>'+facts.suggestions.map(function(x){return esc(x);}).join("；")+'</div>';
+      html+='</div>';
+    }
+    if(emo.acknowledge || emo.reframe || emo.action){
+      html+='<div class="dr-sec"><b>💛 情绪层</b>';
+      if(emo.acknowledge) html+='<div style="font-size:13px;">'+esc(emo.acknowledge)+'</div>';
+      if(emo.reframe) html+='<div style="font-size:12px;margin-top:4px;">'+esc(emo.reframe)+'</div>';
+      if(emo.action) html+='<div style="font-size:12px;margin-top:4px;color:var(--g-dark);">试一下：'+esc(emo.action)+'</div>';
+      html+='</div>';
+    }
+    if(ops.length){
+      html+='<div class="dr-ops"><b>🪄 检测到决策，可同步到时间线</b>';
+      ops.forEach(function(op,i){
+        if(op.op==="delete") return;
+        html+='<label class="dr-op"><input type="checkbox" class="dr-op-check" data-op-index="'+i+'" checked><span>'+esc(describeTimelineOp(op))+'</span></label>';
+      });
+      html+='<div class="form-foot" style="margin-top:6px;"><button class="mini-btn btn-main" id="drApplyOps" style="min-height:38px;">采纳选中的改动</button><button class="mini-btn btn-ghost" id="drIgnoreOps" style="min-height:38px;">忽略</button></div>';
+      html+='<div class="dr-pending">AI 只生成预览；你点「采纳」后才会真正写入决策时间线。</div></div>';
+    }
+    if(!html && cacheObj && cacheObj.raw){ html+='<div class="dr-sec" style="white-space:pre-wrap;">'+esc(cacheObj.raw)+'</div>'; }
+    if(!html) html='<div class="empty">AI 已返回，但没有可展示的结构化内容。</div>';
+    out.innerHTML=html;
+    if(meta){
+      var t=cacheObj&&cacheObj.createdAt?new Date(cacheObj.createdAt):new Date();
+      var tm=pad2(t.getHours())+":"+pad2(t.getMinutes());
+      meta.textContent=(cacheObj&&cacheObj.cached?"缓存结果 · ":"已生成 · ")+tm;
+    }
+  }
+  function loadLatestDailyReview(date){
+    return Store.reviewAll().then(function(rows){
+      var list=(rows||[]).filter(function(r){ return r.type==="daily"&&r.date===date; }).sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+      return list[0]||null;
+    }).catch(function(){ return null; });
+  }
+  function renderDailyReviewCached(){
+    var d=state.selDate||todayStr();
+    loadLatestDailyReview(d).then(function(row){
+      if(row){ row.cached=true; renderDailyReview(row); }
+      else{
+        state.pendingTimelineOps=[];
+        var out=$("dailyReviewOut"); if(out) out.innerHTML='<div class="sub">还没有 '+esc(d)+' 的点评；点「生成今日点评」开始。AI 只读取这一天相关的记录，不发送全库。</div>';
+        var meta=$("dailyReviewMeta"); if(meta) meta.textContent="只读取相关记录，自动缓存";
+      }
+    });
+  }
+  function generateDailyReview(force){
+    var date=state.selDate||todayStr();
+    var payloadText=JSON.stringify(buildDailyPayload(date));
+    var hash=hashText(payloadText);
+    var key="daily:"+date+":"+hash;
+    var btn=$("dailyReviewBtn"), forceBtn=$("dailyReviewRefresh");
+    if(!Store.isCloud()){
+      $("dailyReviewOut").innerHTML='<div class="dr-pending">先到「⚙ 设置与备份」连接腾讯云开发和访问口令，才能调用 AI；本机数据不会丢。</div>';
+      return;
+    }
+    function run(){
+      if(btn) btn.disabled=true; if(forceBtn) forceBtn.disabled=true;
+      var meta=$("dailyReviewMeta"); if(meta) meta.textContent="AI 正在读今天的记录…";
+      $("dailyReviewOut").textContent="AI 正在整理：优先顺序 → 事实提醒 → 情绪反馈…";
+      var sys="你是「半半」的个人工作台 AI，负责做每日点评。个人记忆卡："+getProfileText()+"。规则：1) 事实必须来自输入数据，缺数据就明确说缺失，不编造；2) 把事实层和情绪层分开写；3) 情绪反馈先接住感受，再给1个很小的可执行动作，不说教；4) 不做医疗或心理诊断；5) 只输出严格 JSON，不要 markdown 代码块。";
+      var usr="日期："+date+"\n今日数据(JSON)："+payloadText+"\n\n请输出 JSON，结构：{\"priorities\":[{\"step\":\"先做什么\",\"why\":\"理由\",\"minutes\":20,\"ref\":\"task:ID 或 diary:ID\"}],\"facts\":{\"summary\":\"一句话事实总览\",\"risks\":[\"风险/雷点\"],\"suggestions\":[\"事实层建议\"]},\"emotions\":{\"acknowledge\":\"接住情绪\",\"reframe\":\"换一个角度\",\"action\":\"一个很小的下一步\"},\"timeline_ops\":[{\"op\":\"add|update|move\",\"id\":\"已有时填\",\"阶段\":\"阶段名\",\"标题\":\"事项标题\",\"类型\":\"硬性DDL|软性目标\",\"说明\":\"说明\",\"排序\":0,\"reason\":\"为什么\"}]}。只有数据中出现明确决定/计划变动时才给 timeline_ops，否则给空数组。";
+      Store.ai([{role:"system",content:sys},{role:"user",content:usr}],{temperature:0.35,max_tokens:2600}).then(function(txt){
+        var parsed=parseJsonLoose(txt);
+        var obj={key:key,type:"daily",date:date,hash:hash,result:parsed,raw:txt,createdAt:Date.now()};
+        if(parsed){ return Store.reviewPut(obj).then(function(){ renderDailyReview(obj); }); }
+        renderDailyReview(obj);
+      }).catch(function(e){
+        $("dailyReviewOut").innerHTML='<div class="dr-pending">生成失败：'+esc(e&&e.message?e.message:"未知错误")+'</div>';
+      }).then(function(){ if(btn) btn.disabled=false; if(forceBtn) forceBtn.disabled=false; });
+    }
+    if(force){ run(); return; }
+    Store.reviewGet(key).then(function(cached){
+      if(cached){ cached.cached=true; renderDailyReview(cached); if($("dailyReviewMeta")) $("dailyReviewMeta").textContent+=" · 数据未变，使用缓存"; }
+      else{ run(); }
+    }).catch(function(){ run(); });
+  }
+  function applyPendingTimelineOps(){
+    var ops=state.pendingTimelineOps||[];
+    var checks=document.querySelectorAll(".dr-op-check:checked");
+    var chosen=[]; Array.prototype.forEach.call(checks,function(c){ var i=+c.getAttribute("data-op-index"); if(ops[i]) chosen.push(ops[i]); });
+    if(!chosen.length){ alert("没有选中要采纳的改动"); return; }
+    var p=Promise.resolve(), n=0, skipped=0;
+    chosen.forEach(function(op){
+      p=p.then(function(){
+        if(op.op==="delete"){ skipped++; return; }
+        if(op.op==="add"){
+          if(!op.title){ skipped++; return; }
+          var maxO=0; state.timeline.forEach(function(r){ if((+r["排序"]||0)>maxO) maxO=+r["排序"]||0; });
+          var props={"阶段名称":{text:op.stage||"未分组"},"事项标题":{text:op.title},"事项类型":{select:optIdByName("事项类型",op.type||"软性目标")},"事项说明":{text:op.desc||""},"排序":{number:(op.order!==undefined&&op.order!==""&&op.order!==null)?(+op.order||0):(maxO+1)}};
+          return Store.add("timeline",props).then(function(){ n++; });
+        }
+        var old=findTimelineById(op.id);
+        if(!old){ skipped++; return; }
+        var up={};
+        if(op.stage && op.stage!==old["阶段名称"]) up["阶段名称"]={text:op.stage};
+        if(op.title && op.title!==old["事项标题"]) up["事项标题"]={text:op.title};
+        if(op.type && op.type!==old["事项类型"]) up["事项类型"]={select:optIdByName("事项类型",op.type)};
+        if(op.desc && op.desc!==old["事项说明"]) up["事项说明"]={text:op.desc};
+        if(op.order!==undefined&&op.order!==""&&op.order!==null&&(+op.order!==(+old["排序"]||0))) up["排序"]={number:+op.order||0};
+        if(!Object.keys(up).length){ skipped++; return; }
+        return Store.update("timeline",old._id,up).then(function(){ n++; });
+      });
+    });
+    p.then(function(){ return loadTable("timeline"); }).then(function(){
+      state.pendingTimelineOps=[]; refreshAll();
+      var box=document.querySelector("#dailyReviewOut .dr-ops"); if(box) box.remove();
+      alert("已更新 "+n+" 条时间线"+(skipped?("，跳过 "+skipped+" 条"):""));
+    }).catch(function(e){ alert("应用失败："+(e&&e.message?e.message:"未知错误")); });
+  }
+  function openTimelineEdit(id){
+    var r=findTimelineById(id); if(!r){ alert("没找到这条时间线事项"); return; }
+    $("tlEditId").value=r._id||"";
+    $("tlEditStage").value=r["阶段名称"]||"";
+    $("tlEditTitle").value=r["事项标题"]||"";
+    $("tlEditOrder").value=r["排序"]!==undefined&&r["排序"]!==null?r["排序"]:"";
+    $("tlEditDesc").value=r["事项说明"]||"";
+    var sel=$("tlEditType"); sel.innerHTML="";
+    (SELECT_OPTIONS["事项类型"]||[]).forEach(function(o){ var op=document.createElement("option"); op.value=o.text; op.textContent=o.text; sel.appendChild(op); });
+    sel.value=r["事项类型"]||"软性目标";
+    $("tlEditMask").classList.add("open");
+  }
+  function bindTimelineEdit(){
+    var close=$("tlEditClose"); if(close) close.addEventListener("click",function(){ $("tlEditMask").classList.remove("open"); });
+    var form=$("tlEditForm");
+    if(form) form.addEventListener("submit", function(e){
+      e.preventDefault();
+      var id=$("tlEditId").value; if(!id) return;
+      var stage=$("tlEditStage").value.trim(), title=$("tlEditTitle").value.trim();
+      if(!stage||!title){ alert("阶段名称和事项标题不能为空"); return; }
+      var orderVal=$("tlEditOrder").value;
+      var props={"阶段名称":{text:stage},"事项标题":{text:title},"事项类型":{select:optIdByName("事项类型",$("tlEditType").value||"软性目标")},"事项说明":{text:$("tlEditDesc").value.trim()}};
+      if(orderVal!=="") props["排序"]={number:+orderVal||0};
+      updateRecord("timeline",id,props).then(function(){ $("tlEditMask").classList.remove("open"); });
+    });
+  }
+  function loadSettingsUi(){
+    var cfg=Store.getConfig();
+    if($("cloudApiBase")) $("cloudApiBase").value=cfg.apiBase||"";
+    if($("aiModel")) $("aiModel").value=cfg.model||"";
+    if($("profileInput")) $("profileInput").value=getProfileText();
+    if($("goalInput") && state.goal!==undefined) $("goalInput").value=state.goal?String(state.goal):"";
+    var h=$("cloudHint"); if(h){
+      if(cfg.apiBase&&cfg.token) h.textContent="已连接腾讯云开发，可跨设备同步和调用 AI。";
+      else if(cfg.apiBase) h.textContent="已填云端地址，请填访问口令后点「连接并同步」。";
+      else h.textContent="当前为本地模式（数据保存在本机浏览器）。API Key 只放腾讯云函数环境变量，不进页面。";
+    }
+  }
+  function bindCloudSettings(){
+    var conn=$("cloudConnectBtn");
+    if(conn) conn.addEventListener("click", function(){
+      var base=$("cloudApiBase").value.trim(), pass=$("cloudPasscode").value, model=$("aiModel").value.trim();
+      if(!base){ alert("请先填写腾讯云开发 API 地址"); return; }
+      Store.setConfig({apiBase:base,model:model});
+      if(!pass){ alert("请填写访问口令"); return; }
+      var b=this; b.disabled=true; b.textContent="连接中…";
+      Store.login(pass).then(function(){ $("cloudPasscode").value=""; return Store.syncWithRemote(); }).then(function(){ return loadAll(); }).then(function(){
+        fillSelects(); refreshAll(); setSync(Store.statusText(),true); alert("已连接云端并完成同步");
+      }).catch(function(e){ alert("连接失败："+(e&&e.message?e.message:"未知错误")); }).then(function(){ b.disabled=false; b.textContent="连接并同步"; });
+    });
+    var out=$("cloudLogoutBtn");
+    if(out) out.addEventListener("click", function(){ Store.setConfig({token:""}); setSync(Store.statusText(),true); alert("已断开云端；本机数据保留。"); });
+    var sy=$("cloudSyncBtn");
+    if(sy) sy.addEventListener("click", function(){
+      if(!Store.isCloud()){ alert("先填写地址和口令并点「连接并同步」"); return; }
+      sy.disabled=true;
+      Store.syncWithRemote().then(function(){ return loadAll(); }).then(function(){ fillSelects(); refreshAll(); setSync(Store.statusText(),true); alert("同步完成"); }).catch(function(e){ alert("同步失败："+(e&&e.message?e.message:"未知错误")); }).then(function(){ sy.disabled=false; });
+    });
+    var ps=$("profileSaveBtn");
+    if(ps) ps.addEventListener("click", function(){ try{ localStorage.setItem(LS_PREFIX+"profile",$("profileInput").value.trim()); alert("个人记忆卡已保存；之后的 AI 调用会使用它。"); }catch(e){ alert("保存失败"); } });
+    var ex=$("btnExportJson");
+    if(ex) ex.addEventListener("click", function(){
+      Store.exportAll().then(function(data){
+        var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+        var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="半半工作台_完整备份_"+todayStr()+".json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+      }).catch(function(e){ alert("导出失败："+(e&&e.message?e.message:"未知错误")); });
+    });
+    var im=$("btnImportJson"), file=$("importJsonFile");
+    if(im && file){
+      im.addEventListener("click", function(){ file.click(); });
+      file.addEventListener("change", function(e){
+        var f=e.target.files&&e.target.files[0]; if(!f) return;
+        var reader=new FileReader();
+        reader.onload=function(){
+          var data=null; try{ data=JSON.parse(reader.result); }catch(err){ alert("文件不是合法 JSON"); e.target.value=""; return; }
+          if(!confirm(Store.isCloud()?"将用文件覆盖本机数据并上传云端，确定吗？":"将用文件覆盖本机当前 13 张表，确定吗？")){ e.target.value=""; return; }
+          Store.importAll(data,true).then(function(){ return loadAll(); }).then(function(){ fillSelects(); refreshAll(); setSync(Store.statusText(),true); alert("导入完成"); }).catch(function(err){ alert("导入失败："+(err&&err.message?err.message:"未知错误")); });
+          e.target.value="";
+        };
+        reader.readAsText(f,"utf-8");
+      });
+    }
+  }
+  function bindStandaloneFeatures(){
+    bindSearch(); bindTimelineEdit(); bindCloudSettings(); loadSettingsUi();
+    var drb=$("dailyReviewBtn"); if(drb) drb.addEventListener("click",function(){ generateDailyReview(false); });
+    var drf=$("dailyReviewRefresh"); if(drf) drf.addEventListener("click",function(){ generateDailyReview(true); });
+    document.addEventListener("click", function(e){
+      var t=e.target;
+      if(!(t&&t.closest)) return;
+      if(t.closest("#drApplyOps")){ applyPendingTimelineOps(); return; }
+      if(t.closest("#drIgnoreOps")){ state.pendingTimelineOps=[]; var box=document.querySelector("#dailyReviewOut .dr-ops"); if(box) box.remove(); return; }
+      if(t.closest("#openSet")||t.closest("#aiSetBtn")){ setTimeout(loadSettingsUi,0); }
+      if(t.closest(".cal-cell[data-date]")){ setTimeout(renderDailyReviewCached,0); }
+    });
+    window.__openDate = function(dateStr){
+      try{
+        if(!dateStr) return;
+        state.selDate = dateStr;
+        var d = new Date(dateStr + "T00:00:00");
+        if(!isNaN(d.getTime())){ state.calY = d.getFullYear(); state.calM = d.getMonth(); }
+        switchTab("today");
+        refreshAll();
+        renderDailyReviewCached();
+        window.scrollTo(0,0);
+      }catch(_e){}
+    };
+    window.addEventListener("online", function(){
+      if(Store.isCloud()) Store.syncWithRemote().then(function(){ return loadAll(); }).then(function(){ refreshAll(); setSync(Store.statusText(),true); }).catch(function(){});
+    });
+  }
+
+  /* ========== 初始化 ========== */
+  function fillOne(id, field){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var list = state.opts[field]||[];
+    var cur = el.value;
+    el.innerHTML = '<option value="">请选择</option>';
+    list.forEach(function(o){
+      var op = document.createElement("option");
+      op.value = o.id; op.textContent = o.text;
+      el.appendChild(op);
+    });
+    if(cur){ el.value = cur; }
+  }
+  function fillSelects(){
+    fillOne("jobChannel", "投递渠道");
+    fillOne("jobStatus", "岗位状态");
+    fillOne("schProgress", "申请进度");
+    fillOne("taskPriority", "优先级");
+    fillOne("hlType", "健康类型");
+    fillOne("diMood", "日记心情");
+    fillOne("odStatus", "交付状态");
+    fillOne("tpPlatform", "发布平台");
+    fillOne("tpDirection", "内容方向");
+    fillOne("tpStatus", "发布状态");
+    fillOne("tlType", "事项类型");
+    restoreFormCache($("jobForm"));
+    restoreFormCache($("schForm"));
+    restoreFormCache($("finForm"));
+    restoreFormCache($("taskForm"));
+    restoreFormCache($("mtForm"));
+    restoreFormCache($("wtForm"));
+    restoreFormCache($("hlForm"));
+    restoreFormCache($("orderForm"));
+    restoreFormCache($("topicForm"));
+    restoreFormCache($("tlForm"));
+  }
+  function init(){
+    var now=new Date();
+    state.calY=now.getFullYear(); state.calM=now.getMonth(); state.selDate=todayStr();
+    state.moodY=now.getFullYear(); state.moodM=now.getMonth(); state.selMoodDate=todayStr();
+    try{ state.goal=parseFloat(localStorage.getItem(LS_PREFIX+"goal"))||0; }catch(_e){ state.goal=0; }
+    try{ localStorage.removeItem(LS_PREFIX+"ai_key"); }catch(_e0){}
+    if(!hasSDK()){
+      $("offBanner").style.display = "block";
+      setSync("存储不可用", false);
+    }
+    bindEvents();
+    bindFormCache($("jobForm"));
+    bindFormCache($("schForm"));
+    bindFormCache($("finForm"));
+    bindFormCache($("taskForm"));
+    bindFormCache($("mtForm"));
+    bindFormCache($("wtForm"));
+    bindFormCache($("hlForm"));
+    bindFormCache($("orderForm"));
+    bindFormCache($("topicForm"));
+    bindFormCache($("tlForm"));
+    $("taskDate").value = todayStr();
+    bindStandaloneFeatures();
+    loadAll().then(function(){
+      var txt=Store.statusText();
+      setSync(txt, txt.indexOf("异常")<0);
+      fillSelects();
+      refreshAll();
+      renderDailyReviewCached();
+    }).catch(function(e){
+      console.error("[init] failed:", e);
+      setSync("初始化失败", false);
+      try{ fillSelects(); refreshAll(); }catch(_e2){}
+    });
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

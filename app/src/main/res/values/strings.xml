@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">半半工作台</string>
+    <string name="widget_desc">半半月历桌面小组件：显示每日任务，点任务可完成/取消</string>
+</resources>
